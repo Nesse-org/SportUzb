@@ -1,0 +1,54 @@
+export type Locale = "uz" | "ru" | "en";
+export type Role = "athlete" | "coach" | "organization" | "admin";
+export interface User {
+  _id?: string;
+  id?: string;
+  firstName: string;
+  lastName: string;
+  fullName?: string;
+  username: string;
+  email: string;
+  role: Role;
+  avatar?: { url?: string; publicId?: string };
+  isVerifiedAccount?: boolean;
+  createdAt?: string;
+}
+
+export interface AthleteProfile {
+  id: string;
+  userId: string;
+  sport: string;
+  birthDate: string | null;
+  country: string | null;
+  city: string | null;
+  weightCategory: string | null;
+  heightCm: number | null;
+  experienceYears: number;
+  experienceLevel: string;
+  bio: string | null;
+  teamName: string | null;
+}
+
+export interface Athlete {
+  id: string;
+  name: string;
+  username: string;
+  sport: string;
+  location: string;
+  age?: number | null;
+  weight?: number | null;
+  weightCategory?: string | null;
+  experience?: string;
+  experienceLevel?: string;
+  experienceYears?: number;
+  rating?: number;
+  initials: string;
+  verified?: boolean;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
