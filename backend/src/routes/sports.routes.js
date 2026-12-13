@@ -2,9 +2,9 @@ import { Router } from 'express';
 import { protect } from '../middleware/auth.js';
 import { createLimiter } from '../middleware/rateLimiter.js';
 import { validate } from '../middleware/validate.js';
-import { listFamousAthletes } from '../controllers/famous-athlete.controller.js';
+import { listFeaturedAthletes, listFamousAthletes } from '../controllers/famous-athlete.controller.js';
 import { listRecentSportsResults } from '../controllers/sports.controller.js';
-import { famousAthleteSearchSchema } from '../validators/famous-athlete.validator.js';
+import { famousAthleteFeaturedSchema, famousAthleteSearchSchema } from '../validators/famous-athlete.validator.js';
 
 const router = Router();
 const famousAthleteSearchLimiter = createLimiter({
@@ -14,6 +14,7 @@ const famousAthleteSearchLimiter = createLimiter({
 });
 
 router.get('/results', listRecentSportsResults);
+router.get('/players/featured', protect, famousAthleteSearchLimiter, validate({ query: famousAthleteFeaturedSchema }), listFeaturedAthletes);
 router.get('/players', protect, famousAthleteSearchLimiter, validate({ query: famousAthleteSearchSchema }), listFamousAthletes);
 
 export default router;

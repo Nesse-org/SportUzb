@@ -38,6 +38,10 @@ Object.assign(uz.explore, {
 Object.assign(uz.explore, {
   communityTab: "ATHLETIX sportchilari",
   famousTab: "Mashhur sportchilar",
+  featuredTitle: "Mashhur sportchilar",
+  featuredSubtitle: "TheSportsDB’da mavjud bo‘lgan sportchi profillari.",
+  featuredEmpty: "Tavsiya ro‘yxatini hozircha yuklab bo‘lmadi. Sportchi ismini yozib qidiring.",
+  featuredPartial: "Ayrim profillarni tashqi manbadan yuklab bo‘lmadi.",
   famousPlaceholder: "Masalan, Lionel Messi...",
   famousHint: "Mashhur sportchi ismini yozib qidiring.",
   famousMinimum: "Qidirish uchun kamida 2 ta harf yozing.",
@@ -54,7 +58,10 @@ Object.assign(uz.profile, { notFound: "Sportchi topilmadi.", achievements: "Yutu
 Object.assign(uz.achievements, { empty: "Hozircha yutuqlar qo‘shilmagan.", delete: "Yutuqni o‘chirish", place: "O‘rin (ixtiyoriy)", description: "Izoh (ixtiyoriy)" });
 Object.assign(uz.competitions, {
   empty: "Mos musobaqalar topilmadi.", notFound: "Musobaqa topilmadi.", deadline: "Ro‘yxatdan o‘tish muddati",
-  ageRange: "Yosh chegarasi", registered: "Musobaqaga muvaffaqiyatli ro‘yxatdan o‘tdingiz.", loginToRegister: "Ro‘yxatdan o‘tish uchun kiring"
+  ageRange: "Yosh chegarasi", registered: "Musobaqaga muvaffaqiyatli ro‘yxatdan o‘tdingiz.", loginToRegister: "Ro‘yxatdan o‘tish uchun kiring",
+  communityResults: "ATHLETIX musobaqalari", sportsResults: "Yakunlangan musobaqalar natijalari",
+  sportsResultsSubtitle: "Mavjud sport natijalari TheSportsDB manbasidan olinadi.",
+  resultsEmpty: "Hozircha yakunlangan natijalar topilmadi.", resultsError: "Yakunlangan natijalarni yuklab bo‘lmadi."
 });
 Object.assign(uz.auth, {
   forgotNote: "Tiklash kodini email yoki ulangan Telegram bot orqali oling.",
@@ -132,6 +139,10 @@ Object.assign(en.explore, {
 Object.assign(en.explore, {
   communityTab: "ATHLETIX athletes",
   famousTab: "Famous athletes",
+  featuredTitle: "Featured athletes",
+  featuredSubtitle: "Athlete profiles currently available from TheSportsDB.",
+  featuredEmpty: "Featured profiles are unavailable right now. Search by athlete name.",
+  featuredPartial: "Some profiles could not be loaded from the external source.",
   famousPlaceholder: "For example, Lionel Messi...",
   famousHint: "Search for a well-known athlete by name.",
   famousMinimum: "Enter at least 2 characters to search.",
@@ -148,7 +159,10 @@ Object.assign(en.profile, { notFound: "Athlete not found.", achievements: "Achie
 Object.assign(en.achievements, { empty: "No achievements have been added yet.", delete: "Delete achievement", place: "Place (optional)", description: "Description (optional)" });
 Object.assign(en.competitions, {
   empty: "No matching competitions found.", notFound: "Competition not found.", deadline: "Registration deadline",
-  ageRange: "Age range", registered: "You have registered for this competition.", loginToRegister: "Sign in to register"
+  ageRange: "Age range", registered: "You have registered for this competition.", loginToRegister: "Sign in to register",
+  communityResults: "ATHLETIX competitions", sportsResults: "Completed sports results",
+  sportsResultsSubtitle: "Available sports results are provided by TheSportsDB.",
+  resultsEmpty: "No completed results are available right now.", resultsError: "Could not load completed results."
 });
 Object.assign(en.competitions,{title:"Competitions",subtitle:"Discover upcoming sporting events and plan what comes next.",date:"Date",location:"Location",participants:"Participants",details:"Details",register:"Register",notice:"The registration API is not available yet. This control is a UI preview.",upcoming:"Upcoming",completed:"Completed",prize:"Prize pool"});
 Object.assign(en.achievements,{title:"Achievements",subtitle:"The defining results from your sporting journey.",add:"Add achievement",gold:"Gold",silver:"Silver",bronze:"Bronze",history:"Achievement history",name:"Achievement name",event:"Competition",date:"Date",medal:"Medal",notice:"The achievements API is not available yet. This form runs in preview mode.",total:"Total medals"});
@@ -209,6 +223,10 @@ Object.assign(ru.explore, {
 Object.assign(ru.explore, {
   communityTab: "Спортсмены ATHLETIX",
   famousTab: "Известные спортсмены",
+  featuredTitle: "Известные спортсмены",
+  featuredSubtitle: "Профили спортсменов, доступные в TheSportsDB.",
+  featuredEmpty: "Список профилей сейчас недоступен. Найдите спортсмена по имени.",
+  featuredPartial: "Некоторые профили не удалось загрузить из внешнего источника.",
   famousPlaceholder: "Например, Лионель Месси...",
   famousHint: "Найдите известного спортсмена по имени.",
   famousMinimum: "Введите не менее 2 символов.",
@@ -225,7 +243,10 @@ Object.assign(ru.profile, { notFound: "Спортсмен не найден.", a
 Object.assign(ru.achievements, { empty: "Достижения ещё не добавлены.", delete: "Удалить достижение", place: "Место (необязательно)", description: "Описание (необязательно)" });
 Object.assign(ru.competitions, {
   empty: "Подходящих соревнований не найдено.", notFound: "Соревнование не найдено.", deadline: "Срок регистрации",
-  ageRange: "Возрастной диапазон", registered: "Вы зарегистрированы на соревнование.", loginToRegister: "Войдите, чтобы зарегистрироваться"
+  ageRange: "Возрастной диапазон", registered: "Вы зарегистрированы на соревнование.", loginToRegister: "Войдите, чтобы зарегистрироваться",
+  communityResults: "Соревнования ATHLETIX", sportsResults: "Результаты завершённых соревнований",
+  sportsResultsSubtitle: "Доступные спортивные результаты предоставлены TheSportsDB.",
+  resultsEmpty: "Сейчас нет завершённых результатов.", resultsError: "Не удалось загрузить завершённые результаты."
 });
 Object.assign(ru.competitions,{title:"Соревнования",subtitle:"Находите ближайшие события и планируйте следующие старты.",date:"Дата",location:"Место",participants:"Участники",details:"Подробнее",register:"Участвовать",notice:"API регистрации пока недоступен. Элемент работает в демо-режиме.",upcoming:"Предстоящие",completed:"Завершённые",prize:"Призовой фонд"});
 Object.assign(ru.achievements,{title:"Достижения",subtitle:"Главные результаты вашего спортивного пути.",add:"Добавить достижение",gold:"Золото",silver:"Серебро",bronze:"Бронза",history:"История достижений",name:"Название",event:"Соревнование",date:"Дата",medal:"Медаль",notice:"API достижений пока недоступен. Форма работает в демо-режиме.",total:"Всего медалей"});

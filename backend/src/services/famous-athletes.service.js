@@ -4,21 +4,43 @@ import { logger } from '../utils/logger.js';
 import { fetchTheSportsDbJson, sportsDbImage } from './thesportsdb.service.js';
 
 const CACHE_DURATION_MS = 15 * 60 * 1000;
+const PARTIAL_CACHE_DURATION_MS = 60 * 1000;
 const cache = new Map();
+let featuredCache;
+let featuredCacheExpiresAt = 0;
+let featuredPendingRequest;
 const sportAliases = {
-  Boxing: ['boxing', 'fighting'],
+  Boxing: ['boxing'],
   MMA: ['mma', 'fighting'],
   Football: ['football', 'soccer'],
   Basketball: ['basketball'],
   Tennis: ['tennis'],
-  Wrestling: ['wrestling', 'fighting'],
-  Judo: ['judo', 'fighting'],
+  Wrestling: ['wrestling'],
+  Judo: ['judo'],
   Swimming: ['swimming', 'watersports'],
   Athletics: ['athletics'],
   Volleyball: ['volleyball'],
   Gymnastics: ['gymnastics'],
   Weightlifting: ['weightlifting'],
 };
+const featuredSearches = [
+  { query: 'Lionel Messi', sport: 'Football' },
+  { query: 'Cristiano Ronaldo', sport: 'Football' },
+  { query: 'Kylian Mbappé', sport: 'Football' },
+  { query: 'LeBron James', sport: 'Basketball' },
+  { query: 'Stephen Curry', sport: 'Basketball' },
+  { query: 'Novak Djokovic', sport: 'Tennis' },
+  { query: 'Serena Williams', sport: 'Tennis' },
+  { query: 'Conor McGregor', sport: 'MMA' },
+  { query: 'Khabib Nurmagomedov', sport: 'MMA' },
+  { query: 'Mike Tyson', sport: 'Boxing' },
+  { query: 'Usain Bolt', sport: 'Athletics' },
+  { query: 'Michael Phelps', sport: 'Swimming' },
+  { query: 'Simone Biles', sport: 'Gymnastics' },
+  { query: 'Teddy Riner', sport: 'Judo' },
+  { query: 'Lasha Talakhadze', sport: 'Weightlifting' },
+  { query: 'John Cena', sport: 'Wrestling' },
+];
 
 function mapFamousAthlete(player) {
   if (!player || typeof player.idPlayer !== 'string' || typeof player.strPlayer !== 'string' || !player.strPlayer.trim()) {
@@ -35,6 +57,10 @@ function mapFamousAthlete(player) {
       || sportsDbImage(player.strThumb, 'player')
       || sportsDbImage(player.strRender, 'player'),
   };
+}
+
+function normalizePlayerName(name) {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 function cacheResults(key, results) {
@@ -77,4 +103,70 @@ export async function searchFamousAthletes(query, sport) {
 
   cacheResults(key, results);
   return results;
+}
+
+async function loadFeaturedAthletes() {
+  const responses = await Promise.all(featuredSearches.map(async ({ query, sport }) => {
+    try {
+      const data = await fetchTheSportsDbJson(`searchplayers.php?p=${encodeURIComponent(query)}`);
+      if (data.player !== null && !Array.isArray(data.player)) {
+        throw new Error('TheSportsDB returned an unexpected player search response');
+      }
+
+      const allowedSports = sportAliases[sport];
+      const players = (data.player || [])
+        .map(mapFamousAthlete)
+        .filter((player) => player
+          && normalizePlayerName(player.name) === normalizePlayerName(query)
+          && allowedSports.includes(player.sport.toLowerCase()));
+      return { players: players.slice(0, 1), failed: false };
+    } catch (error) {
+      logger.warn(`Tavsiya etilgan sportchi yuklanmadi (${query}):`, error.message);
+      return { players: [], failed: true };
+    }
+  }));
+
+  const failed = responses.filter((response) => response.failed).length;
+  if (failed === featuredSearches.length) {
+    throw new ApiError(503, 'Mashhur sportchilar ro‘yxatini yuklab bo‘lmadi. Keyinroq urinib ko‘ring.', {
+      code: 'FAMOUS_ATHLETES_UNAVAILABLE',
+    });
+  }
+
+  const athletes = [...new Map(responses
+    .flatMap((response) => response.players)
+    .map((player) => [player.id, player])).values()];
+  return { athletes, partial: failed > 0 };
+}
+
+export async function listFeaturedFamousAthletes(sport) {
+  if (sport && !SPORTS.includes(sport)) {
+    throw ApiError.badRequest('Sport turi noto‘g‘ri', { code: 'INVALID_SPORT' });
+  }
+
+  let response;
+  if (featuredCache && Date.now() < featuredCacheExpiresAt) {
+    response = featuredCache;
+  } else if (featuredPendingRequest) {
+    response = await featuredPendingRequest;
+  } else {
+    featuredPendingRequest = loadFeaturedAthletes()
+      .then((data) => {
+        featuredCache = data;
+        featuredCacheExpiresAt = Date.now() + (data.partial ? PARTIAL_CACHE_DURATION_MS : CACHE_DURATION_MS);
+        return data;
+      })
+      .finally(() => {
+        featuredPendingRequest = undefined;
+      });
+
+    response = await featuredPendingRequest;
+  }
+
+  if (!sport) return response;
+  const allowedSports = sportAliases[sport];
+  return {
+    ...response,
+    athletes: response.athletes.filter((athlete) => allowedSports.includes(athlete.sport.toLowerCase())),
+  };
 }

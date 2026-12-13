@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Filter, Search, SlidersHorizontal, UserRound } from "lucide-react";
+import { Filter, Search, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { AthleteCard } from "@/components/athletes/AthleteCard";
 import { api, apiMessage } from "@/lib/api";
@@ -49,7 +49,7 @@ function FamousAthleteCard({ athlete }: { athlete: FamousAthlete }) {
 
 export function ExploreView() {
   const { t } = useApp();
-  const [mode, setMode] = useState<"community" | "famous">("community");
+  const [mode, setMode] = useState<"community" | "famous">("famous");
   const [q, setQ] = useState("");
   const [sport, setSport] = useState("");
   const [ageMin, setAgeMin] = useState("");
@@ -68,6 +68,7 @@ export function ExploreView() {
   const [famousAthletes, setFamousAthletes] = useState<FamousAthlete[]>([]);
   const [famousLoading, setFamousLoading] = useState(false);
   const [famousError, setFamousError] = useState("");
+  const [featuredPartial, setFeaturedPartial] = useState(false);
 
   useEffect(() => {
     if (mode !== "community") {
@@ -120,7 +121,7 @@ export function ExploreView() {
   useEffect(() => {
     if (mode !== "famous") return;
     const query = q.trim();
-    if (query.length < 2) {
+    if (query.length === 1) {
       setFamousAthletes([]);
       setFamousError("");
       setFamousLoading(false);
@@ -131,14 +132,22 @@ export function ExploreView() {
     let active = true;
     setFamousLoading(true);
     setFamousError("");
+    setFeaturedPartial(false);
 
     const timeout = window.setTimeout(async () => {
       try {
-        const response = await api.get<{ athletes: FamousAthlete[] }>("/api/v1/sports/players", {
-          params: { q: query, sport: sport || undefined },
+        const featured = query.length === 0;
+        const response = await api.get<{ athletes: FamousAthlete[]; partial?: boolean }>(
+          featured ? "/api/v1/sports/players/featured" : "/api/v1/sports/players",
+          {
+          params: { q: featured ? undefined : query, sport: sport || undefined },
           signal: controller.signal,
-        });
-        if (active) setFamousAthletes(response.data.athletes);
+          },
+        );
+        if (active) {
+          setFamousAthletes(response.data.athletes);
+          setFeaturedPartial(response.data.partial ?? false);
+        }
       } catch (requestError) {
         if (active && !controller.signal.aborted) {
           setFamousError(apiMessage(requestError, t("explore.famousError")));
@@ -193,7 +202,7 @@ export function ExploreView() {
           onClick={() => setMode("famous")}
           className={mode === "famous" ? "btn-primary" : "btn-secondary"}
         >
-          {t("explore.famousTab")}
+          <Sparkles size={16} />{t("explore.famousTab")}
         </button>
       </div>
 
@@ -307,8 +316,14 @@ export function ExploreView() {
             </>
           ) : (
             <>
-              {q.trim().length < 2 && !famousLoading && (
-                <p className="card p-6 text-muted">{t("explore.famousHint")}</p>
+              {q.trim().length === 0 && famousAthletes.length > 0 && (
+                <div>
+                  <h2 className="text-xl font-bold">{t("explore.featuredTitle")}</h2>
+                  <p className="mt-1 text-sm text-muted">{t("explore.featuredSubtitle")}</p>
+                </div>
+              )}
+              {q.trim().length === 1 && !famousLoading && (
+                <p className="card p-6 text-muted">{t("explore.famousMinimum")}</p>
               )}
               {famousError && (
                 <div role="alert" className="card flex flex-wrap items-center justify-between gap-3 p-5 text-red-500">
@@ -318,10 +333,13 @@ export function ExploreView() {
               )}
               {famousLoading ? (
                 <p role="status" className="py-8 text-muted">{t("common.loading")}</p>
+              ) : !famousError && q.trim().length === 0 && famousAthletes.length === 0 ? (
+                <p className="card p-6 text-muted">{t("explore.featuredEmpty")}</p>
               ) : !famousError && q.trim().length >= 2 && famousAthletes.length === 0 ? (
                 <p className="card p-6 text-muted">{t("explore.famousEmpty")}</p>
               ) : !famousError && famousAthletes.length > 0 ? (
                 <>
+                  {featuredPartial && <p role="status" className="text-sm text-amber-400">{t("explore.featuredPartial")}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-muted">{famousAthletes.length} {t("explore.famousResults")}</p>
                     <a href="https://www.thesportsdb.com/" target="_blank" rel="noreferrer" className="text-xs text-muted hover:text-red-500">
