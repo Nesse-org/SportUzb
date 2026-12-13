@@ -56,7 +56,11 @@ export interface SportsResult {
   away: string | null;
   homeScore: string | null;
   awayScore: string | null;
+  homeBadge: string | null;
+  awayBadge: string | null;
   winner: "home" | "away" | "draw" | null;
+  image: string | null;
+  athletes: Array<{ name: string; result: string; image: string | null }>;
   summary: string;
 }
 

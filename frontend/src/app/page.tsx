@@ -184,7 +184,7 @@ export default function Home() {
                   <p className="mt-8 text-sm text-muted">{t("landing.resultsEmpty")}</p>
                 ) : (
                   <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    {sportsResults.map((result) => {
+                    {sportsResults.map((result, index) => {
                       const preview = result.summary.length > 220
                         ? `${result.summary.slice(0, 220).trimEnd()}…`
                         : result.summary;
@@ -194,34 +194,111 @@ export default function Home() {
                         year: "numeric",
                       }).format(new Date(`${result.date}T12:00:00`));
 
+                      const featuredResult = index === 0;
                       return (
-                        <article key={`${result.sport}-${result.id}`} className="card flex flex-col gap-4 border-t-2 border-t-red-600 p-5 sm:p-6">
-                          <div className="flex items-start justify-between gap-4">
-                            <span className="text-xs font-bold uppercase tracking-wider text-red-500">{result.sport}</span>
-                            <time dateTime={result.date} className="shrink-0 text-xs text-muted">{formattedDate}</time>
+                        <article
+                          key={`${result.sport}-${result.id}`}
+                          className={`card group relative isolate overflow-hidden border-line p-0 ${featuredResult ? "md:col-span-2" : ""}`}
+                        >
+                          <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#101014]">
+                            {result.image ? (
+                              <div
+                                className="absolute inset-0 scale-100 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                                style={{ backgroundImage: `url("${result.image}")` }}
+                              />
+                            ) : (
+                              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_36%,rgba(220,38,38,.3),transparent_48%),linear-gradient(135deg,#18181b,#09090b)]" />
+                            )}
+                            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/15 to-black/25" />
+                            {!result.image && (
+                              <span className="absolute right-6 top-8 text-6xl font-black uppercase tracking-tight text-white/[0.06] sm:text-8xl">
+                                {result.sport}
+                              </span>
+                            )}
                           </div>
-                          <div>
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{result.league}</p>
-                            <h3 className="mt-1 text-lg font-semibold leading-snug">{result.event || result.league}</h3>
-                          </div>
-                          {result.home && result.away && result.homeScore !== null && result.awayScore !== null && (
-                            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-line py-3 text-sm">
-                              <span className={`leading-5 ${result.winner === "home" ? "font-bold text-white" : "text-muted"}`}>{result.home}</span>
-                              <strong className="whitespace-nowrap text-base">{result.homeScore} : {result.awayScore}</strong>
-                              <span className={`text-right leading-5 ${result.winner === "away" ? "font-bold text-white" : "text-muted"}`}>{result.away}</span>
+                          <div className={`relative z-10 flex min-h-[330px] flex-col justify-between gap-8 p-5 sm:p-7 ${featuredResult ? "md:min-h-[410px] md:p-9" : ""}`}>
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="bg-red-600 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white">{result.sport}</span>
+                                <span className="border border-white/20 bg-black/30 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">{t("landing.resultsFinished")}</span>
+                              </div>
+                              <time dateTime={result.date} className="shrink-0 pt-1 text-xs font-medium text-white/70">{formattedDate}</time>
                             </div>
-                          )}
-                          {result.summary && (
-                            <div className="text-sm leading-6 text-muted">
-                              <p className="whitespace-pre-line">{preview}</p>
-                              {result.summary.length > 220 && (
-                                <details className="mt-3">
-                                  <summary className="cursor-pointer text-xs font-semibold text-red-500">{t("landing.resultsDetails")}</summary>
-                                  <p className="mt-2 whitespace-pre-line">{result.summary}</p>
-                                </details>
+
+                            <div className="max-w-3xl">
+                              <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-red-400">{result.league}</p>
+                              <h3 className={`mt-2 max-w-2xl font-bold uppercase leading-[1.05] tracking-tight text-white ${featuredResult ? "text-3xl sm:text-5xl" : "text-2xl sm:text-3xl"}`}>
+                                {result.event || result.league}
+                              </h3>
+                              {result.home && result.away && result.homeScore !== null && result.awayScore !== null && (
+                                <div className={`mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 ${featuredResult ? "max-w-2xl sm:gap-6" : ""}`}>
+                                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                                    {result.homeBadge && (
+                                      <span
+                                        role="img"
+                                        aria-label={`${result.home} logo`}
+                                        className="size-9 shrink-0 rounded-full bg-white bg-contain bg-center bg-no-repeat p-1.5 sm:size-11"
+                                        style={{ backgroundImage: `url("${result.homeBadge}")` }}
+                                      />
+                                    )}
+                                    <span className={`min-w-0 text-sm leading-snug sm:text-base ${result.winner === "home" ? "font-bold text-white" : "text-white/65"}`}>{result.home}</span>
+                                  </div>
+                                  <strong className={`whitespace-nowrap font-bold text-white ${featuredResult ? "text-2xl sm:text-4xl" : "text-xl sm:text-2xl"}`}>{result.homeScore}<span className="mx-2 text-red-500">:</span>{result.awayScore}</strong>
+                                  <div className="flex min-w-0 items-center justify-end gap-2 text-right sm:gap-3">
+                                    <span className={`min-w-0 text-sm leading-snug sm:text-base ${result.winner === "away" ? "font-bold text-white" : "text-white/65"}`}>{result.away}</span>
+                                    {result.awayBadge && (
+                                      <span
+                                        role="img"
+                                        aria-label={`${result.away} logo`}
+                                        className="size-9 shrink-0 rounded-full bg-white bg-contain bg-center bg-no-repeat p-1.5 sm:size-11"
+                                        style={{ backgroundImage: `url("${result.awayBadge}")` }}
+                                      />
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                              {result.athletes.length > 0 && (
+                                <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+                                  {result.athletes.map((athlete) => (
+                                    <div key={athlete.name} className="flex items-end gap-2 sm:gap-3">
+                                      {athlete.image ? (
+                                        <span
+                                          role="img"
+                                          aria-label={athlete.name}
+                                          className={`w-16 shrink-0 bg-contain bg-bottom bg-no-repeat sm:w-24 ${featuredResult ? "h-24 sm:h-36" : "h-20 sm:h-28"}`}
+                                          style={{ backgroundImage: `url("${athlete.image}")` }}
+                                        />
+                                      ) : (
+                                        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-red-600/20 text-sm font-bold text-red-400">
+                                          {athlete.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+                                        </span>
+                                      )}
+                                      <div className="pb-2">
+                                        <p className="max-w-40 text-sm font-bold uppercase leading-snug text-white sm:text-base">{athlete.name}</p>
+                                        {athlete.result && (
+                                          <p className={`mt-1 text-[10px] font-bold uppercase tracking-wider ${athlete.result.toUpperCase() === "WIN" ? "text-emerald-400" : "text-white/50"}`}>
+                                            {athlete.result}
+                                          </p>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {result.summary && (
+                                <div className="mt-4 max-w-2xl text-sm leading-6 text-white/75">
+                                  <p className="whitespace-pre-line">{preview}</p>
+                                  {result.summary.length > 220 && (
+                                    <details className="mt-3">
+                                      <summary className="cursor-pointer text-xs font-semibold text-red-400">{t("landing.resultsDetails")}</summary>
+                                      <p className="mt-2 whitespace-pre-line">{result.summary}</p>
+                                    </details>
+                                  )}
+                                </div>
                               )}
                             </div>
-                          )}
+                          </div>
                         </article>
                       );
                     })}
