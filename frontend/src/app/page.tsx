@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   Dumbbell,
-  Medal,
   Search,
   ShieldCheck,
   Trophy,
@@ -86,6 +85,9 @@ export default function Home() {
   }, [t]);
 
   const resultLocale = locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US";
+  const spotlightResult = sportsResults.find((result) => result.athletes.some((athlete) => athlete.image))
+    || sportsResults[0]
+    || null;
 
   return (
     <>
@@ -117,36 +119,104 @@ export default function Home() {
                 <ShieldCheck size={17} className="text-red-500" />{t("landing.trusted")}
               </p>
             </div>
-            <div className="relative hidden lg:block">
+            <div className="relative mt-8 lg:mt-0">
               <div className="absolute -inset-10 bg-red-600/10 blur-3xl" />
-              <div className="card relative border-t-2 border-t-red-600 p-6 shadow-2xl">
-                <div className="mb-6 flex items-center justify-between">
-                  <span className="eyebrow">ATHLETE PROFILE</span>
-                  <span className="border border-red-500/30 bg-red-500/10 px-2 py-1 text-[10px] font-bold uppercase text-red-500">
-                    {t("common.mock")}
-                  </span>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="grid size-20 place-items-center bg-red-600 text-2xl font-black text-white">AK</div>
-                  <div>
-                    <h2 className="text-xl font-bold">Aziz Karimov</h2>
-                    <p className="text-muted">Professional boxer · Tashkent</p>
+              {spotlightResult ? (
+                <article className="card group relative isolate min-h-[480px] overflow-hidden border-t-2 border-t-red-600 p-0 shadow-2xl">
+                  <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#101014]">
+                    {spotlightResult.image && (
+                      <div
+                        className="absolute inset-0 scale-100 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                        style={{ backgroundImage: `url("${spotlightResult.image}")` }}
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/25" />
+                    {!spotlightResult.image && (
+                      <span className="absolute right-4 top-12 text-7xl font-black uppercase tracking-tight text-white/[0.07]">
+                        {spotlightResult.sport}
+                      </span>
+                    )}
                   </div>
-                </div>
-                <div className="mt-7 grid grid-cols-3 border-y border-line py-5 text-center">
-                  <div><b className="block text-xl">18</b><span className="text-xs text-muted">Wins</span></div>
-                  <div className="border-x border-line"><b className="block text-xl">7</b><span className="text-xs text-muted">Titles</span></div>
-                  <div><b className="block text-xl">4.9</b><span className="text-xs text-muted">Rating</span></div>
-                </div>
-                <div className="mt-6 space-y-3">
-                  {["National Champion · 2026", "Central Asia Open · Silver", "Tashkent Cup · Gold"].map((item, index) => (
-                    <div className="flex items-center gap-3 text-sm" key={item}>
-                      <Medal size={17} className={index === 1 ? "text-zinc-400" : "text-amber-500"} />
-                      <span>{item}</span>
+                  <div className="relative z-10 flex min-h-[480px] flex-col justify-between gap-5 p-5 sm:p-7">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[.2em] text-red-400">{t("landing.resultsSpotlight")}</p>
+                        <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-white/75">{spotlightResult.sport} · {spotlightResult.league}</p>
+                      </div>
+                      <time dateTime={spotlightResult.date} className="shrink-0 text-xs text-white/65">
+                        {new Intl.DateTimeFormat(resultLocale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${spotlightResult.date}T12:00:00`))}
+                      </time>
                     </div>
-                  ))}
+
+                    {spotlightResult.athletes.length > 0 ? (
+                      <div className="flex flex-1 items-end justify-center gap-2 sm:gap-6">
+                        {spotlightResult.athletes.map((athlete) => (
+                          <div key={athlete.name} className="flex min-w-0 flex-col items-center text-center">
+                            {athlete.image ? (
+                              <span
+                                role="img"
+                                aria-label={athlete.name}
+                                className="h-48 w-32 bg-contain bg-bottom bg-no-repeat sm:h-56 sm:w-40"
+                                style={{ backgroundImage: `url("${athlete.image}")` }}
+                              />
+                            ) : (
+                              <span className="grid size-24 place-items-center rounded-full bg-red-600/20 text-2xl font-bold text-red-400">
+                                {athlete.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}
+                              </span>
+                            )}
+                            <p className="mt-2 max-w-36 text-xs font-bold uppercase leading-snug text-white sm:text-sm">{athlete.name}</p>
+                            {athlete.result && (
+                              <p className={`mt-1 text-[10px] font-bold uppercase tracking-wider ${athlete.result.toUpperCase() === "WIN" ? "text-emerald-400" : "text-white/50"}`}>
+                                {athlete.result}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : spotlightResult.home && spotlightResult.away && (
+                      <div className="flex flex-1 items-center justify-center gap-3 sm:gap-5">
+                        {spotlightResult.homeBadge && (
+                          <span
+                            role="img"
+                            aria-label={`${spotlightResult.home} logo`}
+                            className="size-16 shrink-0 rounded-full bg-white bg-contain bg-center bg-no-repeat p-2 sm:size-20"
+                            style={{ backgroundImage: `url("${spotlightResult.homeBadge}")` }}
+                          />
+                        )}
+                        <div className="min-w-0 text-center">
+                          <p className="text-xs font-semibold text-white/70">{spotlightResult.home}</p>
+                          {spotlightResult.homeScore !== null && spotlightResult.awayScore !== null && (
+                            <p className="my-2 whitespace-nowrap text-3xl font-bold text-white sm:text-5xl">
+                              {spotlightResult.homeScore}<span className="mx-2 text-red-500">:</span>{spotlightResult.awayScore}
+                            </p>
+                          )}
+                          <p className="text-xs font-semibold text-white/70">{spotlightResult.away}</p>
+                        </div>
+                        {spotlightResult.awayBadge && (
+                          <span
+                            role="img"
+                            aria-label={`${spotlightResult.away} logo`}
+                            className="size-16 shrink-0 rounded-full bg-white bg-contain bg-center bg-no-repeat p-2 sm:size-20"
+                            style={{ backgroundImage: `url("${spotlightResult.awayBadge}")` }}
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    <div>
+                      <span className="mb-2 inline-flex bg-red-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">{t("landing.resultsFinished")}</span>
+                      <h2 className="text-2xl font-bold uppercase leading-tight tracking-tight text-white sm:text-3xl">
+                        {spotlightResult.event || spotlightResult.league}
+                      </h2>
+                    </div>
+                  </div>
+                </article>
+              ) : (
+                <div role={resultsError ? "alert" : "status"} className="card grid min-h-[300px] place-items-center p-8 text-center text-sm text-muted">
+                  {resultsLoading ? t("landing.resultsLoading") : resultsError || t("landing.resultsEmpty")}
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </section>
