@@ -64,6 +64,23 @@ export interface SportsResult {
   summary: string;
 }
 
+export interface SportsFixture {
+  id: string;
+  sport: string;
+  league: string;
+  event: string;
+  date: string;
+  time: string | null;
+  home: string | null;
+  away: string | null;
+  homeBadge: string | null;
+  awayBadge: string | null;
+  image: string | null;
+  venue: string | null;
+  city: string | null;
+  country: string | null;
+}
+
 export interface FamousAthlete {
   id: string;
   name: string;

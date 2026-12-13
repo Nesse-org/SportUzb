@@ -59,6 +59,12 @@ Object.assign(uz.achievements, { empty: "Hozircha yutuqlar qo‘shilmagan.", del
 Object.assign(uz.competitions, {
   empty: "Mos musobaqalar topilmadi.", notFound: "Musobaqa topilmadi.", deadline: "Ro‘yxatdan o‘tish muddati",
   ageRange: "Yosh chegarasi", registered: "Musobaqaga muvaffaqiyatli ro‘yxatdan o‘tdingiz.", loginToRegister: "Ro‘yxatdan o‘tish uchun kiring",
+  upcomingEvents: "Yaqinlashayotgan sport tadbirlari",
+  upcomingEventsSubtitle: "TheSportsDB taqvimida mavjud bo‘lgan yaqin bellashuvlar.",
+  upcomingPartial: "Ba’zi sport taqvimlarini yuklab bo‘lmadi.",
+  upcomingError: "Yaqin musobaqalarni yuklab bo‘lmadi.",
+  upcomingEmpty: "Hozircha taqvimda yaqin sport tadbirlari topilmadi.",
+  upcomingSource: "Taqvim: TheSportsDB",
   communityResults: "ATHLETIX musobaqalari", sportsResults: "Yakunlangan musobaqalar natijalari",
   sportsResultsSubtitle: "Mavjud sport natijalari TheSportsDB manbasidan olinadi.",
   resultsEmpty: "Hozircha yakunlangan natijalar topilmadi.", resultsError: "Yakunlangan natijalarni yuklab bo‘lmadi."
@@ -160,6 +166,12 @@ Object.assign(en.achievements, { empty: "No achievements have been added yet.", 
 Object.assign(en.competitions, {
   empty: "No matching competitions found.", notFound: "Competition not found.", deadline: "Registration deadline",
   ageRange: "Age range", registered: "You have registered for this competition.", loginToRegister: "Sign in to register",
+  upcomingEvents: "Upcoming sports events",
+  upcomingEventsSubtitle: "Fixtures currently available in the TheSportsDB schedule.",
+  upcomingPartial: "Some sports schedules could not be loaded.",
+  upcomingError: "Could not load upcoming events.",
+  upcomingEmpty: "No upcoming events are currently listed.",
+  upcomingSource: "Schedule: TheSportsDB",
   communityResults: "ATHLETIX competitions", sportsResults: "Completed sports results",
   sportsResultsSubtitle: "Available sports results are provided by TheSportsDB.",
   resultsEmpty: "No completed results are available right now.", resultsError: "Could not load completed results."
@@ -244,6 +256,12 @@ Object.assign(ru.achievements, { empty: "Достижения ещё не доб
 Object.assign(ru.competitions, {
   empty: "Подходящих соревнований не найдено.", notFound: "Соревнование не найдено.", deadline: "Срок регистрации",
   ageRange: "Возрастной диапазон", registered: "Вы зарегистрированы на соревнование.", loginToRegister: "Войдите, чтобы зарегистрироваться",
+  upcomingEvents: "Предстоящие спортивные события",
+  upcomingEventsSubtitle: "Ближайшие события, доступные в расписании TheSportsDB.",
+  upcomingPartial: "Не удалось загрузить расписание некоторых видов спорта.",
+  upcomingError: "Не удалось загрузить предстоящие события.",
+  upcomingEmpty: "Сейчас нет предстоящих событий.",
+  upcomingSource: "Расписание: TheSportsDB",
   communityResults: "Соревнования ATHLETIX", sportsResults: "Результаты завершённых соревнований",
   sportsResultsSubtitle: "Доступные спортивные результаты предоставлены TheSportsDB.",
   resultsEmpty: "Сейчас нет завершённых результатов.", resultsError: "Не удалось загрузить завершённые результаты."

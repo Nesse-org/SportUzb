@@ -4,7 +4,8 @@ import { fetchTheSportsDbJson, sportsDbImage } from './thesportsdb.service.js';
 
 const CACHE_DURATION_MS = 15 * 60 * 1000;
 const ERROR_CACHE_DURATION_MS = 60 * 1000;
-const leagues = [
+const UPCOMING_CACHE_DURATION_MS = 10 * 60 * 1000;
+const sportsLeagues = [
   { sport: 'MMA', id: '4443' },
   { sport: 'Football', id: '4328' },
   { sport: 'Basketball', id: '4387' },
@@ -17,6 +18,9 @@ const leagues = [
 let cachedResults;
 let cacheExpiresAt = 0;
 let pendingRequest;
+let cachedUpcomingEvents;
+let upcomingCacheExpiresAt = 0;
+let upcomingPendingRequest;
 
 const scoreValue = (value) => {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -99,6 +103,40 @@ export function normalizeTheSportsDbEvent(event, sport, today = new Date().toISO
   };
 }
 
+export function normalizeUpcomingSportsEvent(event, sport, now = new Date()) {
+  if (!event || typeof event !== 'object' || typeof event.idEvent !== 'string') return null;
+  if (typeof event.dateEvent !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(event.dateEvent)) return null;
+
+  const today = now.toISOString().slice(0, 10);
+  if (event.dateEvent < today) return null;
+  if (typeof event.strTimestamp === 'string') {
+    const timestampValue = /(?:z|[+-]\d{2}:?\d{2})$/i.test(event.strTimestamp)
+      ? event.strTimestamp
+      : `${event.strTimestamp}Z`;
+    const timestamp = Date.parse(timestampValue);
+    if (Number.isFinite(timestamp) && timestamp <= now.getTime()) return null;
+  }
+
+  const cleanField = (value) => typeof value === 'string' ? value.trim() : '';
+  const time = cleanField(event.strTime);
+  return {
+    id: event.idEvent,
+    sport,
+    league: cleanField(event.strLeague) || sport,
+    event: cleanField(event.strEvent),
+    date: event.dateEvent,
+    time: /^\d{2}:\d{2}/.test(time) && time.slice(0, 5) !== '00:00' ? time.slice(0, 5) : null,
+    home: cleanField(event.strHomeTeam) || null,
+    away: cleanField(event.strAwayTeam) || null,
+    homeBadge: sportsDbImage(event.strHomeTeamBadge, 'teamBadge'),
+    awayBadge: sportsDbImage(event.strAwayTeamBadge, 'teamBadge'),
+    image: eventImage(event),
+    venue: cleanField(event.strVenue) || null,
+    city: cleanField(event.strCity) || null,
+    country: cleanField(event.strCountry) || null,
+  };
+}
+
 async function fetchLeagueResults(league) {
   const data = await fetchTheSportsDbJson(`eventspastleague.php?id=${league.id}`);
   if (data.events !== null && !Array.isArray(data.events)) throw new Error('TheSportsDB returned an unexpected response');
@@ -152,8 +190,8 @@ async function loadRecentSportsResults() {
   const results = [];
   const issues = [];
 
-  for (let index = 0; index < leagues.length; index += 2) {
-    const batch = leagues.slice(index, index + 2);
+  for (let index = 0; index < sportsLeagues.length; index += 2) {
+    const batch = sportsLeagues.slice(index, index + 2);
     const responses = await Promise.all(batch.map(async (league) => {
       try {
         return { sport: league.sport, events: await fetchLeagueResults(league) };
@@ -189,6 +227,44 @@ async function loadRecentSportsResults() {
   };
 }
 
+async function fetchUpcomingLeagueEvents(league) {
+  const data = await fetchTheSportsDbJson(`eventsnextleague.php?id=${league.id}`);
+  if (data.events !== null && !Array.isArray(data.events)) throw new Error('TheSportsDB returned an unexpected response');
+
+  return (data.events || [])
+    .map((event) => normalizeUpcomingSportsEvent(event, league.sport))
+    .filter(Boolean);
+}
+
+async function loadUpcomingSportsEvents() {
+  const events = [];
+  const issues = [];
+
+  for (let index = 0; index < sportsLeagues.length; index += 2) {
+    const batch = sportsLeagues.slice(index, index + 2);
+    const responses = await Promise.all(batch.map(async (league) => {
+      try {
+        return { events: await fetchUpcomingLeagueEvents(league), issue: false };
+      } catch (error) {
+        logger.warn(`Yaqin musobaqalar yuklanmadi (${league.sport}):`, error.message);
+        return { events: [], issue: true, sport: league.sport };
+      }
+    }));
+
+    for (const response of responses) {
+      events.push(...response.events);
+      if (response.issue) issues.push(response.sport);
+    }
+  }
+
+  events.sort((a, b) => `${a.date}T${a.time || '00:00'}`.localeCompare(`${b.date}T${b.time || '00:00'}`));
+  return {
+    events: events.slice(0, 18),
+    issues,
+    source: 'TheSportsDB',
+  };
+}
+
 export async function getRecentSportsResults() {
   if (cachedResults && Date.now() < cacheExpiresAt) return cachedResults;
   if (pendingRequest) return pendingRequest;
@@ -204,4 +280,21 @@ export async function getRecentSportsResults() {
     });
 
   return pendingRequest;
+}
+
+export async function getUpcomingSportsEvents() {
+  if (cachedUpcomingEvents && Date.now() < upcomingCacheExpiresAt) return cachedUpcomingEvents;
+  if (upcomingPendingRequest) return upcomingPendingRequest;
+
+  upcomingPendingRequest = loadUpcomingSportsEvents()
+    .then((response) => {
+      cachedUpcomingEvents = response;
+      upcomingCacheExpiresAt = Date.now() + (response.issues.length ? ERROR_CACHE_DURATION_MS : UPCOMING_CACHE_DURATION_MS);
+      return response;
+    })
+    .finally(() => {
+      upcomingPendingRequest = undefined;
+    });
+
+  return upcomingPendingRequest;
 }

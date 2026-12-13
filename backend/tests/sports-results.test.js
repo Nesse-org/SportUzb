@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { getRecentSportsResults, normalizeTheSportsDbEvent } from '../src/services/sports-results.service.js';
+import {
+  getRecentSportsResults,
+  getUpcomingSportsEvents,
+  normalizeTheSportsDbEvent,
+  normalizeUpcomingSportsEvent,
+} from '../src/services/sports-results.service.js';
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -27,6 +32,76 @@ describe('TheSportsDB result normalization', () => {
       winner: 'home',
       homeBadge: 'https://r2.thesportsdb.com/images/media/team/badge/home.png',
       awayBadge: null,
+    });
+  });
+
+  describe('TheSportsDB upcoming-event normalization', () => {
+    it('keeps scheduled fixtures and rejects events that have already started', () => {
+      const now = new Date('2026-12-13T10:00:00.000Z');
+      const event = {
+        idEvent: 'fixture-1',
+        dateEvent: '2026-12-13',
+        strTimestamp: '2026-12-13T14:00:00',
+        strTime: '14:00:00',
+        strLeague: 'Premier League',
+        strEvent: 'Team A vs Team B',
+        strHomeTeam: 'Team A',
+        strAwayTeam: 'Team B',
+        strVenue: 'Stadium',
+        strCountry: 'England',
+        strHomeTeamBadge: 'https://r2.thesportsdb.com/images/media/team/badge/home.png',
+        strThumb: 'https://r2.thesportsdb.com/images/media/event/thumb/event.jpg',
+      };
+
+      expect(normalizeUpcomingSportsEvent(event, 'Football', now)).toMatchObject({
+        id: 'fixture-1',
+        sport: 'Football',
+        time: '14:00',
+        home: 'Team A',
+        away: 'Team B',
+        venue: 'Stadium',
+        country: 'England',
+        homeBadge: 'https://r2.thesportsdb.com/images/media/team/badge/home.png',
+        image: 'https://r2.thesportsdb.com/images/media/event/thumb/event.jpg',
+      });
+      expect(normalizeUpcomingSportsEvent({
+        ...event,
+        strTimestamp: '2026-12-13T09:00:00',
+      }, 'Football', now)).toBeNull();
+      expect(normalizeUpcomingSportsEvent({
+        ...event,
+        strTime: '00:00:00',
+      }, 'MMA', now).time).toBeNull();
+    });
+
+    it('loads scheduled events across supported leagues and caches them', async () => {
+      const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+        const leagueId = new URL(String(input)).searchParams.get('id');
+        const date = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        return {
+          ok: true,
+          json: async () => ({
+            events: [{
+              idEvent: `fixture-${leagueId}`,
+              dateEvent: date,
+              strTimestamp: `${date}T14:00:00`,
+              strTime: '14:00:00',
+              strLeague: 'League',
+              strEvent: 'Home vs Away',
+              strHomeTeam: 'Home',
+              strAwayTeam: 'Away',
+            }],
+          }),
+        };
+      });
+
+      const first = await getUpcomingSportsEvents();
+      const second = await getUpcomingSportsEvents();
+
+      expect(first.events).toHaveLength(7);
+      expect(first.issues).toEqual([]);
+      expect(second).toBe(first);
+      expect(fetch).toHaveBeenCalledTimes(7);
     });
   });
 

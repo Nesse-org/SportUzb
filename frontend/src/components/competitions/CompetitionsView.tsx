@@ -6,7 +6,7 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { api, apiMessage } from "@/lib/api";
 import { SPORTS } from "@/lib/constants";
-import type { SportsResult } from "@/types";
+import type { SportsFixture, SportsResult } from "@/types";
 
 interface CompetitionItem {
   id: string;
@@ -33,12 +33,17 @@ export function CompetitionsView() {
   const [competitions, setCompetitions] = useState<CompetitionItem[]>([]);
   const [pagination, setPagination] = useState<Pagination>({ page: 1, pages: 1 });
   const [sportsResults, setSportsResults] = useState<SportsResult[]>([]);
+  const [upcomingEvents, setUpcomingEvents] = useState<SportsFixture[]>([]);
+  const [upcomingIssues, setUpcomingIssues] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [sportsLoading, setSportsLoading] = useState(false);
   const [sportsError, setSportsError] = useState("");
   const [sportsRetry, setSportsRetry] = useState(0);
+  const [upcomingLoading, setUpcomingLoading] = useState(false);
+  const [upcomingError, setUpcomingError] = useState("");
+  const [upcomingRetry, setUpcomingRetry] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -105,12 +110,52 @@ export function CompetitionsView() {
     };
   }, [status, sportsRetry, t]);
 
+  useEffect(() => {
+    if (status !== "upcoming") {
+      setUpcomingEvents([]);
+      setUpcomingIssues([]);
+      setUpcomingError("");
+      setUpcomingLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+
+    async function fetchUpcomingEvents() {
+      setUpcomingLoading(true);
+      setUpcomingError("");
+      try {
+        const response = await api.get<{ events: SportsFixture[]; issues: string[] }>("/api/v1/sports/upcoming", {
+          signal: controller.signal,
+        });
+        if (active) {
+          setUpcomingEvents(response.data.events);
+          setUpcomingIssues(response.data.issues);
+        }
+      } catch (requestError) {
+        if (active && !controller.signal.aborted) {
+          setUpcomingError(apiMessage(requestError, t("competitions.upcomingError")));
+        }
+      } finally {
+        if (active) setUpcomingLoading(false);
+      }
+    }
+
+    fetchUpcomingEvents();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [status, upcomingRetry, t]);
+
   function changeSport(value: string) {
     setPage(1);
     setSport(value);
   }
 
   const visibleSportsResults = sportsResults.filter((result) => !sport || result.sport === sport);
+  const visibleUpcomingEvents = upcomingEvents.filter((event) => !sport || event.sport === sport);
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -175,6 +220,81 @@ export function CompetitionsView() {
             </>
           )}
 
+          {status === "upcoming" && (
+            <section className="mt-10">
+              <div className="mb-5">
+                <h2 className="text-xl font-bold">{t("competitions.upcomingEvents")}</h2>
+                <p className="mt-1 text-sm text-muted">{t("competitions.upcomingEventsSubtitle")}</p>
+              </div>
+              {upcomingError && (
+                <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 text-red-500">
+                  <span>{upcomingError}</span>
+                  <button onClick={() => setUpcomingRetry((value) => value + 1)} className="btn-secondary">{t("common.retry")}</button>
+                </div>
+              )}
+              {upcomingIssues.length > 0 && (
+                <p role="status" className="mb-5 text-sm text-amber-400">
+                  {t("competitions.upcomingPartial")} ({upcomingIssues.join(", ")})
+                </p>
+              )}
+              {upcomingLoading ? (
+                <p role="status" className="py-6 text-muted">{t("common.loading")}</p>
+              ) : visibleUpcomingEvents.length > 0 ? (
+                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  {visibleUpcomingEvents.map((event) => {
+                    const location = [event.venue, event.city, event.country].filter(Boolean).join(", ");
+                    return (
+                      <article key={`${event.sport}-${event.id}`} className="card group relative isolate min-h-72 overflow-hidden p-0">
+                        <div aria-hidden="true" className="absolute inset-0 bg-[#101014]">
+                          {event.image ? (
+                            <div className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url("${event.image}")` }} />
+                          ) : (
+                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_36%,rgba(220,38,38,.3),transparent_48%),linear-gradient(135deg,#18181b,#09090b)]" />
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/20" />
+                        </div>
+                        <div className="relative flex min-h-72 flex-col justify-between p-5">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="bg-red-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">{t(`sport.${event.sport}`)}</span>
+                            <time dateTime={`${event.date}${event.time ? `T${event.time}` : ""}`} className="text-xs text-white/75">
+                              {new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${event.date}T12:00:00`))}
+                              {event.time && <span className="ml-2 font-semibold text-white">{event.time}</span>}
+                            </time>
+                          </div>
+                          <div className="mt-8">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-red-400">{event.league}</p>
+                            <h3 className="mt-1 text-lg font-bold text-white">{event.event || event.league}</h3>
+                            {event.home && event.away && (
+                              <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-sm text-white">
+                                <div className="flex min-w-0 items-center gap-2">
+                                  {event.homeBadge && <span role="img" aria-label={`${event.home} logo`} className="size-8 shrink-0 rounded-full bg-white bg-contain bg-center bg-no-repeat p-1" style={{ backgroundImage: `url("${event.homeBadge}")` }} />}
+                                  <span className="truncate font-semibold">{event.home}</span>
+                                </div>
+                                <span className="text-xs font-bold uppercase tracking-wider text-white/50">VS</span>
+                                <div className="flex min-w-0 items-center justify-end gap-2 text-right">
+                                  <span className="truncate font-semibold">{event.away}</span>
+                                  {event.awayBadge && <span role="img" aria-label={`${event.away} logo`} className="size-8 shrink-0 rounded-full bg-white bg-contain bg-center bg-no-repeat p-1" style={{ backgroundImage: `url("${event.awayBadge}")` }} />}
+                                </div>
+                              </div>
+                            )}
+                            {location && (
+                              <p className="mt-4 flex items-center gap-2 text-xs text-white/70">
+                                <MapPin size={15} />{location}
+                              </p>
+                            )}
+                          </div>
+                          <p className="mt-5 text-[10px] font-semibold uppercase tracking-wider text-white/50">{t("competitions.upcomingSource")}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : !upcomingError && upcomingIssues.length === 0 ? (
+                <p className="card p-6 text-muted">{t("competitions.upcomingEmpty")}</p>
+              ) : null}
+            </section>
+          )}
+
           {status === "completed" && (
             <section className="mt-10">
               <div className="mb-5">
@@ -234,9 +354,6 @@ export function CompetitionsView() {
             </section>
           )}
 
-          {status === "upcoming" && competitions.length === 0 && !error && (
-            <p className="card mt-6 p-6 text-muted">{t("competitions.empty")}</p>
-          )}
         </>
       )}
     </div>
