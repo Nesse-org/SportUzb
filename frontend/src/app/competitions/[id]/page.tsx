@@ -95,7 +95,7 @@ export default function CompetitionPage() {
       <header className="border-b border-line bg-surface">
         <div className="container-page flex h-16 items-center justify-between">
           <Link href="/" className="font-black tracking-wide">ATHLETIX</Link>
-          <Link href="/competitions" className="text-sm font-semibold text-lime-500">{t("nav.competitions")}</Link>
+          <Link href="/competitions" className="text-sm font-semibold text-red-500">{t("nav.competitions")}</Link>
         </div>
       </header>
       <div className="container-page max-w-5xl py-8">
@@ -109,16 +109,16 @@ export default function CompetitionPage() {
         ) : (
           <article className="card overflow-hidden">
             <div className="flex min-h-44 items-end bg-[linear-gradient(135deg,#1a2e05,#26351e)] p-6">
-              <span className="border border-lime-400/40 bg-lime-400/10 px-3 py-1 text-sm font-bold text-lime-300">{t(`sport.${competition.sport}`)}</span>
+              <span className="border border-red-400/40 bg-red-400/10 px-3 py-1 text-sm font-bold text-red-300">{t(`sport.${competition.sport}`)}</span>
             </div>
             <div className="p-6 sm:p-8">
               <h1 className="text-3xl font-black">{competition.title}</h1>
               <p className="mt-2 text-muted">{competition.organization?.name || `${competition.organizer.firstName} ${competition.organizer.lastName}`}</p>
               {competition.description && <p className="mt-6 whitespace-pre-wrap leading-7 text-muted">{competition.description}</p>}
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <p className="flex items-center gap-2"><CalendarDays size={18} className="text-lime-500" />{t("competitions.date")}: {new Date(competition.date).toLocaleDateString()}{competition.endDate ? ` – ${new Date(competition.endDate).toLocaleDateString()}` : ""}</p>
-                <p className="flex items-center gap-2"><MapPin size={18} className="text-lime-500" />{[competition.address, competition.city, competition.country].filter(Boolean).join(", ") || "—"}</p>
-                <p className="flex items-center gap-2"><Users size={18} className="text-lime-500" />{t("competitions.participants")}: {competition.participantsCount}{competition.maxParticipants ? ` / ${competition.maxParticipants}` : ""}</p>
+                <p className="flex items-center gap-2"><CalendarDays size={18} className="text-red-500" />{t("competitions.date")}: {new Date(competition.date).toLocaleDateString()}{competition.endDate ? ` – ${new Date(competition.endDate).toLocaleDateString()}` : ""}</p>
+                <p className="flex items-center gap-2"><MapPin size={18} className="text-red-500" />{[competition.address, competition.city, competition.country].filter(Boolean).join(", ") || "—"}</p>
+                <p className="flex items-center gap-2"><Users size={18} className="text-red-500" />{t("competitions.participants")}: {competition.participantsCount}{competition.maxParticipants ? ` / ${competition.maxParticipants}` : ""}</p>
                 <p>{t("competitions.deadline")}: {new Date(competition.registrationDeadline).toLocaleDateString()}</p>
                 {competition.ageMin !== null || competition.ageMax !== null
                   ? <p>{t("competitions.ageRange")}: {competition.ageMin ?? "—"}–{competition.ageMax ?? "—"}</p>
@@ -127,7 +127,7 @@ export default function CompetitionPage() {
               </div>
 
               {registrationError && <p role="alert" className="mt-6 text-red-500">{registrationError}</p>}
-              {registrationSuccess && <p role="status" className="mt-6 text-lime-500">{t("competitions.registered")}</p>}
+              {registrationSuccess && <p role="status" className="mt-6 text-red-500">{t("competitions.registered")}</p>}
               {currentUser?.role === "athlete" && canRegister && !registrationSuccess && (
                 <button disabled={registering} onClick={register} className="btn-primary mt-7 disabled:opacity-50">
                   {registering ? t("common.loading") : t("competitions.register")}

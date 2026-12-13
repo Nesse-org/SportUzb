@@ -217,7 +217,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             required
           />
         </label>
-        {notice && <p role="status" className="text-sm text-lime-500">{notice}</p>}
+        {notice && <p role="status" className="text-sm text-red-500">{notice}</p>}
         {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
         <button disabled={loading || verificationCode.length !== 6} className="btn-primary w-full">
           {loading ? <Loader2 className="animate-spin" size={18} /> : t("auth.verifyEmail")}
@@ -308,7 +308,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             {(["athlete", "coach", "organization"] as Role[]).map((role, index) => (
               <label key={role} className="cursor-pointer">
                 <input className="peer sr-only" type="radio" name="role" value={role} defaultChecked={index === 0} />
-                <span className="grid min-h-12 place-items-center border border-line px-2 text-center text-xs font-semibold transition peer-checked:border-lime-400 peer-checked:bg-lime-400/10">
+                <span className="grid min-h-12 place-items-center border border-line px-2 text-center text-xs font-semibold transition peer-checked:border-red-400 peer-checked:bg-red-400/10">
                   {t(`auth.${role}`)}
                 </span>
               </label>
@@ -318,16 +318,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       ) : (
         <div className="flex items-center justify-between text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-lime-400" />
+            <input type="checkbox" className="accent-red-400" />
             {t("auth.remember")}
           </label>
-          <button type="button" onClick={() => { setForgot(true); setError(""); setNotice(""); }} className="font-semibold text-lime-500">
+          <button type="button" onClick={() => { setForgot(true); setError(""); setNotice(""); }} className="font-semibold text-red-500">
             {t("auth.forgot")}
           </button>
         </div>
       )}
 
-      {notice && <p role="status" className="text-sm text-lime-500">{notice}</p>}
+      {notice && <p role="status" className="text-sm text-red-500">{notice}</p>}
       {error && (
         <div role="alert" className="flex gap-2 border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
           <AlertCircle className="shrink-0" size={18} />
@@ -340,7 +340,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <p className="text-center text-sm text-muted">
         {t(mode === "login" ? "auth.noAccount" : "auth.haveAccount")}{" "}
         <Link
-          className="font-bold text-ink underline decoration-lime-400 underline-offset-4"
+          className="font-bold text-ink underline decoration-red-400 underline-offset-4"
           href={mode === "login" ? "/register" : "/login"}
         >
           {t(mode === "login" ? "auth.create" : "auth.signIn")}

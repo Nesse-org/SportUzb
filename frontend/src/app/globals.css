@@ -2,18 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --canvas: 246 247 244; --surface: 255 255 255; --line: 220 224 216; --ink: 20 24 19; --muted: 99 108 96; color-scheme: light; }
-.dark { --canvas: 10 12 10; --surface: 17 20 17; --line: 43 49 41; --ink: 241 245 238; --muted: 154 164 150; color-scheme: dark; }
+:root { --canvas: 248 248 249; --surface: 255 255 255; --line: 224 224 228; --ink: 24 24 27; --muted: 113 113 122; color-scheme: light; }
+.dark { --canvas: 9 9 11; --surface: 18 18 21; --line: 48 48 53; --ink: 244 244 245; --muted: 161 161 170; color-scheme: dark; }
 * { border-color: rgb(var(--line)); }
 html { scroll-behavior: smooth; }
 body { background: rgb(var(--canvas)); color: rgb(var(--ink)); font-feature-settings: "cv02","cv03","cv04","cv11"; }
-::selection { background:#a3e635; color:#10140e; }
+.dark body { background-image: radial-gradient(ellipse at 50% -30%, rgb(127 29 29 / .18), transparent 55%); }
+::selection { background:#dc2626; color:#fff; }
+@layer base {
+  h1, h2 { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; text-transform: uppercase; letter-spacing: -.025em; }
+}
 @layer components {
   .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .card { @apply border border-line bg-surface; }
+  .card { @apply border border-line bg-surface shadow-[0_12px_36px_rgba(0,0,0,0.12)]; }
   .label { @apply mb-2 block text-sm font-medium text-ink; }
-  .input { @apply h-11 w-full border border-line bg-canvas px-3 text-sm outline-none transition placeholder:text-muted/70 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/15; }
-  .btn-primary { @apply inline-flex h-11 items-center justify-center gap-2 bg-lime-400 px-5 text-sm font-semibold text-lime-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-secondary { @apply inline-flex h-11 items-center justify-center gap-2 border border-line bg-surface px-5 text-sm font-semibold transition hover:border-lime-400/60 hover:bg-lime-400/5; }
-  .eyebrow { @apply text-xs font-bold uppercase tracking-[.18em] text-lime-500 dark:text-lime-400; }
+  .input { @apply h-11 w-full border border-line bg-canvas px-3 text-sm outline-none transition placeholder:text-muted/70 focus:border-red-500 focus:ring-2 focus:ring-red-500/20; }
+  .btn-primary { @apply inline-flex h-11 items-center justify-center gap-2 bg-red-600 px-5 text-sm font-black uppercase tracking-wide text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-secondary { @apply inline-flex h-11 items-center justify-center gap-2 border border-line bg-surface px-5 text-sm font-bold uppercase tracking-wide transition hover:border-red-500/70 hover:bg-red-500/5; }
+  .eyebrow { @apply text-xs font-black uppercase tracking-[.2em] text-red-600 dark:text-red-500; }
+  .sport-display { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-stretch: condensed; text-transform: uppercase; letter-spacing: -.035em; }
 }

@@ -116,7 +116,7 @@ export function ExploreView() {
             <h2 className="flex items-center gap-2 font-bold">
               <Filter size={18} />{t("explore.filters")}
             </h2>
-            <button type="button" onClick={clearFilters} className="text-sm text-lime-500">
+            <button type="button" onClick={clearFilters} className="text-sm text-red-500">
               {t("common.clear")}
             </button>
           </div>

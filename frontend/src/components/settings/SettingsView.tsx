@@ -64,7 +64,7 @@ export function SettingsView() {
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`flex w-full items-center gap-3 px-3 py-3 text-sm font-semibold ${tab === key ? "bg-lime-400 text-lime-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
+              className={`flex w-full items-center gap-3 px-3 py-3 text-sm font-semibold ${tab === key ? "bg-red-400 text-red-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
             >
               <span className="size-18" />{t(`settings.${key}`)}
             </button>
@@ -125,19 +125,19 @@ export function SettingsView() {
               <div className="mt-4 space-y-3">
                 <button
                   onClick={() => setLocale("uz")}
-                  className={`flex items-center gap-2 px-4 py-2 border rounded ${locale === "uz" ? "bg-lime-400 text-lime-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
+                  className={`flex items-center gap-2 px-4 py-2 border rounded ${locale === "uz" ? "bg-red-400 text-red-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
                 >
                   Uzbek
                 </button>
                 <button
                   onClick={() => setLocale("ru")}
-                  className={`flex items-center gap-2 px-4 py-2 border rounded ${locale === "ru" ? "bg-lime-400 text-lime-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
+                  className={`flex items-center gap-2 px-4 py-2 border rounded ${locale === "ru" ? "bg-red-400 text-red-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
                 >
                   Russian
                 </button>
                 <button
                   onClick={() => setLocale("en")}
-                  className={`flex items-center gap-2 px-4 py-2 border rounded ${locale === "en" ? "bg-lime-400 text-lime-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
+                  className={`flex items-center gap-2 px-4 py-2 border rounded ${locale === "en" ? "bg-red-400 text-red-950" : "text-muted hover:bg-canvas hover:text-ink"}`}
                 >
                   English
                 </button>
@@ -151,13 +151,13 @@ export function SettingsView() {
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setTheme("light")}
-                  className={`rounded bg-canvas ${theme === "light" ? "border-lime-400 text-lime-600" : "text-muted hover:bg-canvas hover:text-ink"}`}
+                  className={`rounded bg-canvas ${theme === "light" ? "border-red-400 text-red-600" : "text-muted hover:bg-canvas hover:text-ink"}`}
                 >
                   Light
                 </button>
                 <button
                   onClick={() => setTheme("dark")}
-                  className={`rounded bg-canvas ${theme === "dark" ? "border-lime-400 text-lime-600" : "text-muted hover:bg-canvas hover:text-ink"}`}
+                  className={`rounded bg-canvas ${theme === "dark" ? "border-red-400 text-red-600" : "text-muted hover:bg-canvas hover:text-ink"}`}
                 >
                   Dark
                 </button>

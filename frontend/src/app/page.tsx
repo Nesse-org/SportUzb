@@ -1,12 +1,241 @@
 "use client";
+
 import { useEffect, useState } from "react";
-import Link from "next/link";import {ArrowRight,Check,ChevronRight,Dumbbell,Medal,Search,ShieldCheck,Trophy,UserRoundPlus,Users} from "lucide-react";
-import {PublicHeader} from "@/components/layout/PublicHeader";import {Logo} from "@/components/ui/Logo";import {AthleteCard} from "@/components/athletes/AthleteCard";import {useApp} from "@/components/providers/AppProviders";import {api,apiMessage} from "@/lib/api";import {SPORTS} from "@/lib/constants";import type {Athlete} from "@/types";
-export default function Home(){const{t}=useApp();const[featured,setFeatured]=useState<Athlete[]>([]);const[featuredLoading,setFeaturedLoading]=useState(true);const[featuredError,setFeaturedError]=useState("");useEffect(()=>{let active=true;api.get<{athletes:Athlete[]}>("/api/v1/athletes/featured").then(({data})=>{if(active)setFeatured(data.athletes)}).catch((error:unknown)=>{if(active)setFeaturedError(apiMessage(error,t("common.error")))}).finally(()=>{if(active)setFeaturedLoading(false)});return()=>{active=false}},[t]);return <><PublicHeader/><main>
-<section className="relative overflow-hidden border-b border-line"><div className="absolute inset-0 opacity-[.05] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:48px_48px]"/><div className="container-page relative grid min-h-[680px] items-center gap-14 py-20 lg:grid-cols-[1.1fr_.9fr]"><div><p className="eyebrow mb-5">{t("landing.eyebrow")}</p><h1 className="max-w-3xl text-5xl font-black leading-[.96] tracking-[-.05em] sm:text-7xl">{t("landing.title")}<span className="mt-2 block text-lime-500">{t("landing.title2")}</span></h1><p className="mt-7 max-w-xl text-lg leading-8 text-muted">{t("landing.subtitle")}</p><div className="mt-9 flex flex-col gap-3 sm:flex-row"><Link href="/register" className="btn-primary">{t("landing.primary")}<ArrowRight size={17}/></Link><Link href="/explore" className="btn-secondary">{t("landing.secondary")}</Link></div><p className="mt-7 flex items-center gap-2 text-sm text-muted"><ShieldCheck size={17} className="text-lime-500"/>{t("landing.trusted")}</p></div><div className="relative hidden lg:block"><div className="absolute -inset-10 bg-lime-400/10 blur-3xl"/><div className="card relative p-6 shadow-2xl"><div className="mb-6 flex items-center justify-between"><span className="eyebrow">ATHLETE PROFILE</span><span className="border border-lime-400/30 bg-lime-400/10 px-2 py-1 text-[10px] font-bold uppercase text-lime-500">{t("common.mock")}</span></div><div className="flex items-center gap-4"><div className="grid size-20 place-items-center bg-lime-400 text-2xl font-black text-lime-950">AK</div><div><h2 className="text-xl font-bold">Aziz Karimov</h2><p className="text-muted">Professional boxer · Tashkent</p></div></div><div className="mt-7 grid grid-cols-3 border-y border-line py-5 text-center"><div><b className="block text-xl">18</b><span className="text-xs text-muted">Wins</span></div><div className="border-x border-line"><b className="block text-xl">7</b><span className="text-xs text-muted">Titles</span></div><div><b className="block text-xl">4.9</b><span className="text-xs text-muted">Rating</span></div></div><div className="mt-6 space-y-3">{["National Champion · 2026","Central Asia Open · Silver","Tashkent Cup · Gold"].map((x,i)=><div className="flex items-center gap-3 text-sm" key={x}><Medal size={17} className={i===1?"text-zinc-400":"text-amber-500"}/><span>{x}</span></div>)}</div></div></div></div></section>
-<section className="container-page py-24"><div className="grid gap-10 lg:grid-cols-2 lg:items-end"><div><p className="eyebrow">{t("landing.introEyebrow")}</p><h2 className="mt-4 max-w-xl text-4xl font-black tracking-tight sm:text-5xl">{t("landing.introTitle")}</h2></div><p className="max-w-xl text-lg leading-8 text-muted">{t("landing.introText")}</p></div><div className="mt-14"><p className="mb-5 text-sm font-bold">{t("landing.sports")}</p><div className="flex flex-wrap gap-2">{SPORTS.map(x=><span key={x} className="border border-line bg-surface px-4 py-2 text-sm font-medium">{x}</span>)}</div></div></section>
-<section id="how" className="border-y border-line bg-surface"><div className="container-page py-24"><p className="eyebrow">{t("landing.how")}</p><div className="mt-10 grid gap-px bg-line md:grid-cols-3">{[[UserRoundPlus,"step1"],[Trophy,"step2"],[Search,"step3"]].map(([Icon,key],i)=>{const C=Icon as typeof UserRoundPlus;return <article className="bg-surface p-7 sm:p-9" key={key as string}><span className="text-xs font-black text-lime-500">0{i+1}</span><C className="mt-8 text-lime-500" size={30}/><h3 className="mt-5 text-xl font-bold">{t(`landing.${key}`)}</h3><p className="mt-3 leading-7 text-muted">{t(`landing.${key}d`)}</p></article>})}</div></div></section>
-<section className="container-page py-24"><div className="grid gap-5 lg:grid-cols-2">{[[Dumbbell,"athletes",["a1","a2","a3"]],[Users,"coaches",["c1","c2","c3"]]].map(([Icon,title,items])=>{const C=Icon as typeof Dumbbell;return <article className="card p-7 sm:p-10" key={title as string}><C size={32} className="text-lime-500"/><h2 className="mt-6 text-3xl font-black">{t(`landing.${title}`)}</h2><ul className="mt-7 space-y-4">{(items as string[]).map(x=><li className="flex items-center gap-3" key={x}><span className="grid size-6 place-items-center bg-lime-400/10"><Check size={15} className="text-lime-500"/></span>{t(`landing.${x}`)}</li>)}</ul></article>})}</div></section>
-<section className="border-y border-line bg-surface"><div className="container-page py-24"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="eyebrow">{t("landing.featured")}</p><h2 className="mt-3 max-w-xl text-3xl font-black sm:text-4xl">{t("landing.featuredSub")}</h2></div><Link href="/explore" className="flex items-center gap-1 text-sm font-bold text-lime-500">{t("landing.secondary")}<ChevronRight size={17}/></Link></div>{featuredLoading?<p role="status" className="mt-8 text-muted">{t("common.loading")}</p>:featuredError?<p role="alert" className="mt-8 text-red-500">{featuredError}</p>:featured.length===0?<p className="mt-8 text-muted">{t("explore.noAthletes")}</p>:<div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{featured.map(a=><AthleteCard key={a.id} athlete={a}/>)}</div>}</div></section>
-<section className="container-page py-24"><div className="relative overflow-hidden bg-lime-400 px-6 py-16 text-center text-lime-950 sm:px-12"><h2 className="relative text-4xl font-black tracking-tight sm:text-5xl">{t("landing.cta")}</h2><p className="relative mt-4 text-lg text-lime-950/75">{t("landing.ctaSub")}</p><Link href="/register" className="relative mt-8 inline-flex h-12 items-center gap-2 bg-lime-950 px-6 font-bold text-white">{t("nav.register")}<ArrowRight size={18}/></Link></div></section></main>
-<footer className="border-t border-line bg-surface"><div className="container-page grid gap-10 py-12 sm:grid-cols-3"><div><Logo/><p className="mt-4 max-w-xs text-sm leading-6 text-muted">{t("landing.footer")}</p></div><div><h3 className="text-sm font-bold">{t("landing.product")}</h3><div className="mt-4 flex flex-col gap-3 text-sm text-muted"><Link href="/explore">{t("nav.explore")}</Link><Link href="/competitions">{t("nav.competitions")}</Link></div></div><div><h3 className="text-sm font-bold">{t("landing.legal")}</h3><div className="mt-4 flex gap-4 text-sm text-muted"><span>{t("landing.privacy")}</span><span>{t("landing.terms")}</span></div></div></div><div className="border-t border-line py-5 text-center text-xs text-muted">© 2026 ATHLETIX. {t("landing.rights")}</div></footer></>}
+import Link from "next/link";
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Dumbbell,
+  Medal,
+  Search,
+  ShieldCheck,
+  Trophy,
+  UserRoundPlus,
+  Users,
+} from "lucide-react";
+import { PublicHeader } from "@/components/layout/PublicHeader";
+import { Logo } from "@/components/ui/Logo";
+import { AthleteCard } from "@/components/athletes/AthleteCard";
+import { useApp } from "@/components/providers/AppProviders";
+import { api, apiMessage } from "@/lib/api";
+import { SPORTS } from "@/lib/constants";
+import type { Athlete } from "@/types";
+
+const steps = [
+  { icon: UserRoundPlus, key: "step1" },
+  { icon: Trophy, key: "step2" },
+  { icon: Search, key: "step3" },
+];
+
+const audiences = [
+  { icon: Dumbbell, title: "athletes", items: ["a1", "a2", "a3"] },
+  { icon: Users, title: "coaches", items: ["c1", "c2", "c3"] },
+];
+
+export default function Home() {
+  const { t } = useApp();
+  const [featured, setFeatured] = useState<Athlete[]>([]);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+  const [featuredError, setFeaturedError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api.get<{ athletes: Athlete[] }>("/api/v1/athletes/featured")
+      .then(({ data }) => {
+        if (active) setFeatured(data.athletes);
+      })
+      .catch((error: unknown) => {
+        if (active) setFeaturedError(apiMessage(error, t("common.error")));
+      })
+      .finally(() => {
+        if (active) setFeaturedLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [t]);
+
+  return (
+    <>
+      <PublicHeader />
+      <main>
+        <section className="sports-hero relative isolate overflow-hidden border-b border-line">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+            <div className="absolute inset-0 opacity-[.07] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:48px_48px]" />
+            <div className="absolute -right-32 -top-20 h-[700px] w-[65%] rotate-[-12deg] bg-gradient-to-br from-red-600/25 via-red-950/10 to-transparent blur-3xl" />
+            <div className="absolute right-0 top-0 hidden h-full w-[40%] bg-red-600/[0.04] [clip-path:polygon(35%_0,100%_0,100%_100%,0_100%)] lg:block" />
+            <div className="absolute right-8 top-10 hidden select-none text-[20rem] font-black leading-none tracking-[-.1em] text-white/[0.025] lg:block">AX</div>
+          </div>
+          <div className="container-page relative grid min-h-[680px] items-center gap-14 py-20 lg:grid-cols-[1.1fr_.9fr]">
+            <div>
+              <span className="mb-5 block h-1 w-14 bg-red-600" />
+              <p className="eyebrow mb-5">{t("landing.eyebrow")}</p>
+              <h1 className="max-w-3xl text-5xl font-black leading-[.96] tracking-[-.05em] sm:text-7xl">
+                {t("landing.title")}
+                <span className="mt-2 block text-red-500">{t("landing.title2")}</span>
+              </h1>
+              <p className="mt-7 max-w-xl text-lg leading-8 text-muted">{t("landing.subtitle")}</p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link href="/register" className="btn-primary">
+                  {t("landing.primary")}<ArrowRight size={17} />
+                </Link>
+                <Link href="/explore" className="btn-secondary">{t("landing.secondary")}</Link>
+              </div>
+              <p className="mt-7 flex items-center gap-2 text-sm text-muted">
+                <ShieldCheck size={17} className="text-red-500" />{t("landing.trusted")}
+              </p>
+            </div>
+            <div className="relative hidden lg:block">
+              <div className="absolute -inset-10 bg-red-600/10 blur-3xl" />
+              <div className="card relative border-t-2 border-t-red-600 p-6 shadow-2xl">
+                <div className="mb-6 flex items-center justify-between">
+                  <span className="eyebrow">ATHLETE PROFILE</span>
+                  <span className="border border-red-500/30 bg-red-500/10 px-2 py-1 text-[10px] font-bold uppercase text-red-500">
+                    {t("common.mock")}
+                  </span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="grid size-20 place-items-center bg-red-600 text-2xl font-black text-white">AK</div>
+                  <div>
+                    <h2 className="text-xl font-bold">Aziz Karimov</h2>
+                    <p className="text-muted">Professional boxer · Tashkent</p>
+                  </div>
+                </div>
+                <div className="mt-7 grid grid-cols-3 border-y border-line py-5 text-center">
+                  <div><b className="block text-xl">18</b><span className="text-xs text-muted">Wins</span></div>
+                  <div className="border-x border-line"><b className="block text-xl">7</b><span className="text-xs text-muted">Titles</span></div>
+                  <div><b className="block text-xl">4.9</b><span className="text-xs text-muted">Rating</span></div>
+                </div>
+                <div className="mt-6 space-y-3">
+                  {["National Champion · 2026", "Central Asia Open · Silver", "Tashkent Cup · Gold"].map((item, index) => (
+                    <div className="flex items-center gap-3 text-sm" key={item}>
+                      <Medal size={17} className={index === 1 ? "text-zinc-400" : "text-amber-500"} />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="container-page py-24">
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-end">
+            <div>
+              <p className="eyebrow">{t("landing.introEyebrow")}</p>
+              <h2 className="mt-4 max-w-xl text-4xl font-black tracking-tight sm:text-5xl">{t("landing.introTitle")}</h2>
+            </div>
+            <p className="max-w-xl text-lg leading-8 text-muted">{t("landing.introText")}</p>
+          </div>
+          <div className="mt-14">
+            <p className="mb-5 text-sm font-bold uppercase tracking-wider">{t("landing.sports")}</p>
+            <div className="flex flex-wrap gap-2">
+              {SPORTS.map((sport) => (
+                <span key={sport} className="border border-line bg-surface px-4 py-2 text-sm font-semibold uppercase tracking-wide">
+                  {sport}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="border-y border-line bg-surface">
+          <div className="container-page py-24">
+            <p className="eyebrow">{t("landing.how")}</p>
+            <div className="mt-10 grid gap-px bg-line md:grid-cols-3">
+              {steps.map(({ icon: Icon, key }, index) => (
+                <article className="bg-surface p-7 sm:p-9" key={key}>
+                  <span className="text-xs font-black text-red-500">0{index + 1}</span>
+                  <Icon className="mt-8 text-red-500" size={30} />
+                  <h3 className="mt-5 text-xl font-bold">{t(`landing.${key}`)}</h3>
+                  <p className="mt-3 leading-7 text-muted">{t(`landing.${key}d`)}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="container-page py-24">
+          <div className="grid gap-5 lg:grid-cols-2">
+            {audiences.map(({ icon: Icon, title, items }) => (
+              <article className="card border-t-2 border-t-red-600 p-7 sm:p-10" key={title}>
+                <Icon size={32} className="text-red-500" />
+                <h2 className="mt-6 text-3xl font-black">{t(`landing.${title}`)}</h2>
+                <ul className="mt-7 space-y-4">
+                  {items.map((item) => (
+                    <li className="flex items-center gap-3" key={item}>
+                      <span className="grid size-6 place-items-center bg-red-500/10">
+                        <Check size={15} className="text-red-500" />
+                      </span>
+                      {t(`landing.${item}`)}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="border-y border-line bg-surface">
+          <div className="container-page py-24">
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p className="eyebrow">{t("landing.featured")}</p>
+                <h2 className="mt-3 max-w-xl text-3xl font-black sm:text-4xl">{t("landing.featuredSub")}</h2>
+              </div>
+              <Link href="/explore" className="flex items-center gap-1 text-sm font-bold uppercase tracking-wide text-red-500">
+                {t("landing.secondary")}<ChevronRight size={17} />
+              </Link>
+            </div>
+            {featuredLoading ? (
+              <p role="status" className="mt-8 text-muted">{t("common.loading")}</p>
+            ) : featuredError ? (
+              <p role="alert" className="mt-8 text-red-500">{featuredError}</p>
+            ) : featured.length === 0 ? (
+              <p className="mt-8 text-muted">{t("explore.noAthletes")}</p>
+            ) : (
+              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {featured.map((athlete) => <AthleteCard key={athlete.id} athlete={athlete} />)}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="container-page py-24">
+          <div className="relative isolate overflow-hidden bg-red-600 px-6 py-16 text-center text-white sm:px-12">
+            <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-10 [background-image:linear-gradient(135deg,transparent_45%,#fff_45%,#fff_46%,transparent_46%)] [background-size:18px_18px]" />
+            <h2 className="relative text-4xl font-black tracking-tight sm:text-5xl">{t("landing.cta")}</h2>
+            <p className="relative mt-4 text-lg text-white/80">{t("landing.ctaSub")}</p>
+            <Link href="/register" className="relative mt-8 inline-flex h-12 items-center gap-2 bg-black px-6 font-bold uppercase tracking-wide text-white transition hover:bg-zinc-900">
+              {t("nav.register")}<ArrowRight size={18} />
+            </Link>
+          </div>
+        </section>
+      </main>
+      <footer className="border-t border-line bg-surface">
+        <div className="container-page grid gap-10 py-12 sm:grid-cols-3">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">{t("landing.footer")}</p>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold">{t("landing.product")}</h3>
+            <div className="mt-4 flex flex-col gap-3 text-sm text-muted">
+              <Link href="/explore">{t("nav.explore")}</Link>
+              <Link href="/competitions">{t("nav.competitions")}</Link>
+            </div>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold">{t("landing.legal")}</h3>
+            <div className="mt-4 flex gap-4 text-sm text-muted">
+              <span>{t("landing.privacy")}</span>
+              <span>{t("landing.terms")}</span>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-line py-5 text-center text-xs text-muted">© 2026 ATHLETIX. {t("landing.rights")}</div>
+      </footer>
+    </>
+  );
+}

@@ -6,19 +6,19 @@ import { useApp } from "@/components/providers/AppProviders";
 export function AthleteCard({ athlete }: { athlete: Athlete }) {
   const { t } = useApp();
   return (
-    <article className="card group p-5 transition hover:-translate-y-0.5 hover:border-lime-400/50 hover:shadow-glow">
+    <article className="card group p-5 transition hover:-translate-y-0.5 hover:border-red-400/50 hover:shadow-glow">
       <div className="flex items-start gap-4">
-        <div className="grid size-14 shrink-0 place-items-center bg-lime-400/10 font-bold text-lime-500">{athlete.initials}</div>
+        <div className="grid size-14 shrink-0 place-items-center bg-red-400/10 font-bold text-red-500">{athlete.initials}</div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="truncate font-bold">{athlete.name}</h3>
-            {athlete.verified && <BadgeCheck size={16} className="text-lime-500" aria-label={t("profile.verified")} />}
+            {athlete.verified && <BadgeCheck size={16} className="text-red-500" aria-label={t("profile.verified")} />}
           </div>
           <p className="text-sm text-muted">@{athlete.username}</p>
         </div>
         {athlete.rating !== undefined && (
           <span className="flex items-center gap-1 text-xs font-semibold">
-            <Star size={14} className="fill-lime-400 text-lime-400" />{athlete.rating}
+            <Star size={14} className="fill-red-400 text-red-400" />{athlete.rating}
           </span>
         )}
       </div>

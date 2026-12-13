@@ -153,13 +153,13 @@ export function ProfileView() {
         <div className="px-5 pb-6 sm:px-8">
           <div className="-mt-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="grid size-24 place-items-center border-4 border-surface bg-lime-400 text-2xl font-black text-lime-950 sm:size-28">
+              <div className="grid size-24 place-items-center border-4 border-surface bg-red-400 text-2xl font-black text-red-950 sm:size-28">
                 {initials}
               </div>
               <div className="pb-1">
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-black sm:text-3xl">{user.fullName || `${user.firstName} ${user.lastName}`}</h1>
-                  {user.isVerifiedAccount && <ShieldCheck className="text-lime-500" size={20} aria-label={t("profile.verified")} />}
+                  {user.isVerifiedAccount && <ShieldCheck className="text-red-500" size={20} aria-label={t("profile.verified")} />}
                 </div>
                 <p className="mt-1 text-muted">@{user.username}{profile ? ` · ${t(`sport.${profile.sport}`)}` : ""}</p>
               </div>
@@ -178,7 +178,7 @@ export function ProfileView() {
         </div>
       </section>
 
-      {saved && <p role="status" className="mt-4 text-sm text-lime-500">{t("profile.saved")}</p>}
+      {saved && <p role="status" className="mt-4 text-sm text-red-500">{t("profile.saved")}</p>}
       {profile ? (
         <section className="card mt-6 p-5 sm:p-7">
           <h2 className="text-xl font-bold">{t("profile.about")}</h2>

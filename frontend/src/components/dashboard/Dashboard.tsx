@@ -71,7 +71,7 @@ export function Dashboard() {
     return (
       <div role="status" className="grid min-h-[50vh] place-items-center">
         <div className="text-center">
-          <Loader2 className="mx-auto animate-spin text-lime-400" />
+          <Loader2 className="mx-auto animate-spin text-red-400" />
           <p className="mt-3 text-sm text-muted">{t("common.loading")}</p>
         </div>
       </div>
@@ -109,10 +109,10 @@ export function Dashboard() {
         <div>
           <div className="flex justify-between text-sm">
             <b>{t("dashboard.complete")}</b>
-            <b className="text-lime-500">{data.stats.profileCompletion}%</b>
+            <b className="text-red-500">{data.stats.profileCompletion}%</b>
           </div>
           <div className="mt-3 h-2 bg-canvas">
-            <div className="h-full bg-lime-400 transition-all" style={{ width: `${data.stats.profileCompletion}%` }} />
+            <div className="h-full bg-red-400 transition-all" style={{ width: `${data.stats.profileCompletion}%` }} />
           </div>
           <p className="mt-3 text-sm text-muted">{t("dashboard.completeHint")}</p>
         </div>
@@ -122,7 +122,7 @@ export function Dashboard() {
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ icon: Icon, value, label }) => (
           <article className="card p-5" key={label}>
-            <span className="grid size-10 place-items-center bg-lime-400/10 text-lime-500"><Icon size={20} /></span>
+            <span className="grid size-10 place-items-center bg-red-400/10 text-red-500"><Icon size={20} /></span>
             <b className="mt-5 block text-3xl">{value}</b>
             <span className="text-sm text-muted">{t(`dashboard.${label}`)}</span>
           </article>
@@ -133,7 +133,7 @@ export function Dashboard() {
         <section className="card p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">{t("dashboard.recentAchievements")}</h2>
-            <Link href="/achievements" className="text-sm font-bold text-lime-500">{t("common.view")}</Link>
+            <Link href="/achievements" className="text-sm font-bold text-red-500">{t("common.view")}</Link>
           </div>
           {data.recentAchievements.length === 0 ? (
             <p className="mt-4 text-sm text-muted">{t("achievements.empty")}</p>
@@ -154,7 +154,7 @@ export function Dashboard() {
         <section className="card p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">{t("dashboard.upcoming")}</h2>
-            <Link href="/competitions" className="text-sm font-bold text-lime-500">{t("common.view")}</Link>
+            <Link href="/competitions" className="text-sm font-bold text-red-500">{t("common.view")}</Link>
           </div>
           {data.upcomingCompetitions.length === 0 ? (
             <p className="mt-4 text-sm text-muted">{t("competitions.empty")}</p>

@@ -100,7 +100,7 @@ export function CompetitionsView() {
             {competitions.map((competition) => (
               <article key={competition.id} className="card overflow-hidden">
                 <div className="flex h-32 items-end bg-[linear-gradient(135deg,#1a2e05,#26351e)] p-5">
-                  <span className="border border-lime-400/40 bg-lime-400/10 px-2 py-1 text-xs font-bold text-lime-300">
+                  <span className="border border-red-400/40 bg-red-400/10 px-2 py-1 text-xs font-bold text-red-300">
                     {t(`sport.${competition.sport}`)}
                   </span>
                 </div>

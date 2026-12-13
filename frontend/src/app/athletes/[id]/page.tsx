@@ -74,7 +74,7 @@ export default function AthletePage() {
       <header className="border-b border-line bg-surface">
         <div className="container-page flex h-16 items-center justify-between">
           <Link href="/" className="font-black tracking-wide">ATHLETIX</Link>
-          <Link href="/explore" className="text-sm font-semibold text-lime-500">{t("nav.explore")}</Link>
+          <Link href="/explore" className="text-sm font-semibold text-red-500">{t("nav.explore")}</Link>
         </div>
       </header>
       <div className="container-page max-w-5xl py-8">
@@ -92,13 +92,13 @@ export default function AthletePage() {
               <div className="h-44 bg-[linear-gradient(115deg,#1a2e05,#365314_45%,#101410)] sm:h-56" />
               <div className="px-5 pb-7 sm:px-8">
                 <div className="-mt-12 flex flex-col gap-5 sm:flex-row sm:items-end">
-                  <div className="grid size-24 place-items-center border-4 border-surface bg-lime-400 text-2xl font-black text-lime-950 sm:size-28">
+                  <div className="grid size-24 place-items-center border-4 border-surface bg-red-400 text-2xl font-black text-red-950 sm:size-28">
                     {athlete.user.initials}
                   </div>
                   <div className="pb-1">
                     <h1 className="flex items-center gap-2 text-2xl font-black sm:text-3xl">
                       {athlete.user.fullName}
-                      {athlete.user.isVerifiedAccount && <ShieldCheck className="text-lime-500" size={20} aria-label={t("profile.verified")} />}
+                      {athlete.user.isVerifiedAccount && <ShieldCheck className="text-red-500" size={20} aria-label={t("profile.verified")} />}
                     </h1>
                     <p className="mt-1 text-muted">@{athlete.user.username} · {t(`sport.${athlete.sport}`)}</p>
                   </div>
@@ -119,7 +119,7 @@ export default function AthletePage() {
                 [t("profile.experience"), `${t(`explore.level.${athlete.experienceLevel}`)} · ${athlete.experienceYears}`],
               ].map(([label, value]) => (
                 <article key={String(label)} className="card p-5">
-                  <Award className="text-lime-500" size={20} />
+                  <Award className="text-red-500" size={20} />
                   <b className="mt-3 block text-xl">{value}</b>
                   <span className="text-sm text-muted">{label}</span>
                 </article>

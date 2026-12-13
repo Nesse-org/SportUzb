@@ -16,12 +16,12 @@ export function PublicHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-t-2 border-t-red-600 border-b border-line bg-canvas/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between">
         <Logo />
         <nav className="hidden items-center gap-7 md:flex">
           {links.map(([href, key]) => (
-            <Link key={href} href={href} className="text-sm font-medium text-muted transition hover:text-ink">
+            <Link key={href} href={href} className="text-xs font-bold uppercase tracking-wider text-muted transition hover:text-ink">
               {t(key)}
             </Link>
           ))}
@@ -53,7 +53,7 @@ export function PublicHeader() {
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className="border-b border-line py-3 text-sm font-semibold"
+                className="border-b border-line py-3 text-sm font-bold uppercase tracking-wide"
               >
                 {t(key)}
               </Link>

@@ -1,2 +1,2 @@
 import Link from "next/link";
-export function Logo({compact=false}:{compact?:boolean}){return <Link href="/" className="inline-flex items-center gap-2.5 font-black tracking-tight" aria-label="ATHLETIX home"><span className="grid size-8 place-items-center bg-lime-400 text-sm text-lime-950">AX</span>{!compact&&<span className="text-lg">ATHLETIX</span>}</Link>}
+export function Logo({compact=false}:{compact?:boolean}){return <Link href="/" className="inline-flex items-center gap-2.5 font-black tracking-tight" aria-label="ATHLETIX home"><span className="grid size-8 place-items-center bg-red-600 text-sm italic text-white [clip-path:polygon(0_0,100%_0,100%_75%,75%_100%,0_100%)]">AX</span>{!compact&&<span className="text-lg uppercase">ATHLETIX</span>}</Link>}
