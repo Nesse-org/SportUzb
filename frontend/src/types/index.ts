@@ -64,6 +64,16 @@ export interface SportsResult {
   summary: string;
 }
 
+export interface FamousAthlete {
+  id: string;
+  name: string;
+  sport: string;
+  team: string;
+  country: string;
+  position: string;
+  image: string | null;
+}
+
 export interface Pagination {
   page: number;
   limit: number;

@@ -35,6 +35,20 @@ Object.assign(uz.explore, {
   minAge: "Eng kichik yosh", maxAge: "Eng katta yosh", weightCategory: "Vazn toifasi", recent: "Yaqinda qo‘shilgan", noAthletes: "Bu mezonlarga mos sportchi topilmadi.",
   level: { beginner: "Boshlovchi", amateur: "Havaskor", "semi-pro": "Yarim professional", professional: "Professional" }
 });
+Object.assign(uz.explore, {
+  communityTab: "ATHLETIX sportchilari",
+  famousTab: "Mashhur sportchilar",
+  famousPlaceholder: "Masalan, Lionel Messi...",
+  famousHint: "Mashhur sportchi ismini yozib qidiring.",
+  famousMinimum: "Qidirish uchun kamida 2 ta harf yozing.",
+  famousEmpty: "Bu so‘rov bo‘yicha mashhur sportchi topilmadi.",
+  famousError: "Mashhur sportchilarni yuklab bo‘lmadi.",
+  famousResults: "sportchi topildi",
+  famousSource: "Ma’lumot manbasi: TheSportsDB",
+  team: "Jamoa",
+  country: "Davlat",
+  position: "Pozitsiya"
+});
 Object.assign(uz.dashboard, { following: "Kuzatayotganlar" });
 Object.assign(uz.profile, { notFound: "Sportchi topilmadi.", achievements: "Yutuqlar", gold: "Oltin medallar", competitions: "Musobaqalar" });
 Object.assign(uz.achievements, { empty: "Hozircha yutuqlar qo‘shilmagan.", delete: "Yutuqni o‘chirish", place: "O‘rin (ixtiyoriy)", description: "Izoh (ixtiyoriy)" });
@@ -115,6 +129,20 @@ Object.assign(en.explore, {
   minAge: "Minimum age", maxAge: "Maximum age", weightCategory: "Weight category", recent: "Recently joined", noAthletes: "No athletes match these filters.",
   level: { beginner: "Beginner", amateur: "Amateur", "semi-pro": "Semi-professional", professional: "Professional" }
 });
+Object.assign(en.explore, {
+  communityTab: "ATHLETIX athletes",
+  famousTab: "Famous athletes",
+  famousPlaceholder: "For example, Lionel Messi...",
+  famousHint: "Search for a well-known athlete by name.",
+  famousMinimum: "Enter at least 2 characters to search.",
+  famousEmpty: "No famous athletes found for this search.",
+  famousError: "Could not load famous athletes.",
+  famousResults: "athletes found",
+  famousSource: "Data source: TheSportsDB",
+  team: "Team",
+  country: "Country",
+  position: "Position"
+});
 Object.assign(en.dashboard, { following: "Following" });
 Object.assign(en.profile, { notFound: "Athlete not found.", achievements: "Achievements", gold: "Gold medals", competitions: "Competitions" });
 Object.assign(en.achievements, { empty: "No achievements have been added yet.", delete: "Delete achievement", place: "Place (optional)", description: "Description (optional)" });
@@ -177,6 +205,20 @@ Object.assign(ru.explore,{title:"Найдите спортсменов",subtitle
 Object.assign(ru.explore, {
   minAge: "Минимальный возраст", maxAge: "Максимальный возраст", weightCategory: "Весовая категория", recent: "Недавно добавлены", noAthletes: "Спортсмены по заданным критериям не найдены.",
   level: { beginner: "Начальный", amateur: "Любительский", "semi-pro": "Полупрофессиональный", professional: "Профессиональный" }
+});
+Object.assign(ru.explore, {
+  communityTab: "Спортсмены ATHLETIX",
+  famousTab: "Известные спортсмены",
+  famousPlaceholder: "Например, Лионель Месси...",
+  famousHint: "Найдите известного спортсмена по имени.",
+  famousMinimum: "Введите не менее 2 символов.",
+  famousEmpty: "По этому запросу известные спортсмены не найдены.",
+  famousError: "Не удалось загрузить известных спортсменов.",
+  famousResults: "спортсменов найдено",
+  famousSource: "Источник данных: TheSportsDB",
+  team: "Команда",
+  country: "Страна",
+  position: "Позиция"
 });
 Object.assign(ru.dashboard, { following: "Подписки" });
 Object.assign(ru.profile, { notFound: "Спортсмен не найден.", achievements: "Достижения", gold: "Золотые медали", competitions: "Соревнования" });

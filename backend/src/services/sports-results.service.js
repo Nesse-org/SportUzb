@@ -1,11 +1,9 @@
 import { SPORTS } from '../config/constants.js';
 import { logger } from '../utils/logger.js';
+import { fetchTheSportsDbJson, sportsDbImage } from './thesportsdb.service.js';
 
 const CACHE_DURATION_MS = 15 * 60 * 1000;
 const ERROR_CACHE_DURATION_MS = 60 * 1000;
-const REQUEST_TIMEOUT_MS = 8000;
-const API_BASE_URL = 'https://www.thesportsdb.com/api/v1/json/123';
-
 const leagues = [
   { sport: 'MMA', id: '4443' },
   { sport: 'Football', id: '4328' },
@@ -49,57 +47,16 @@ function cleanSummary(value) {
 function eventImage(event) {
   const candidates = [event.strFanart, event.strThumb, event.strPoster, event.strBanner];
   for (const candidate of candidates) {
-    if (typeof candidate !== 'string') continue;
-    try {
-      const image = new URL(candidate);
-      if (
-        image.protocol === 'https:'
-        && image.hostname === 'r2.thesportsdb.com'
-        && image.pathname.startsWith('/images/media/event/')
-      ) return image.href;
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-
-function safeMediaImage(candidate, mediaType) {
-  if (typeof candidate !== 'string') return null;
-  try {
-    const image = new URL(candidate);
-    if (
-      image.protocol === 'https:'
-      && image.hostname === 'r2.thesportsdb.com'
-      && image.pathname.startsWith(`/images/media/${mediaType}/`)
-    ) return image.href;
-  } catch {
-    return null;
+    const image = sportsDbImage(candidate, 'event');
+    if (image) return image;
   }
   return null;
 }
 
 function playerImage(player) {
-  return safeMediaImage(player.strCutout, 'player')
-    || safeMediaImage(player.strThumb, 'player')
-    || safeMediaImage(player.strRender, 'player');
-}
-
-async function fetchProviderJson(path) {
-  const response = await fetch(`${API_BASE_URL}/${path}`, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error(`TheSportsDB returned HTTP ${response.status}`);
-
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error('TheSportsDB returned invalid JSON');
-  }
-  if (!data || typeof data !== 'object') throw new Error('TheSportsDB returned an unexpected response');
-  return data;
+  return sportsDbImage(player.strCutout, 'player')
+    || sportsDbImage(player.strThumb, 'player')
+    || sportsDbImage(player.strRender, 'player');
 }
 
 export function normalizeTheSportsDbEvent(event, sport, today = new Date().toISOString().slice(0, 10)) {
@@ -133,8 +90,8 @@ export function normalizeTheSportsDbEvent(event, sport, today = new Date().toISO
     away: away || null,
     homeScore,
     awayScore,
-    homeBadge: safeMediaImage(event.strHomeTeamBadge, 'team/badge'),
-    awayBadge: safeMediaImage(event.strAwayTeamBadge, 'team/badge'),
+    homeBadge: sportsDbImage(event.strHomeTeamBadge, 'teamBadge'),
+    awayBadge: sportsDbImage(event.strAwayTeamBadge, 'teamBadge'),
     winner,
     image: eventImage(event),
     athletes: [],
@@ -143,7 +100,7 @@ export function normalizeTheSportsDbEvent(event, sport, today = new Date().toISO
 }
 
 async function fetchLeagueResults(league) {
-  const data = await fetchProviderJson(`eventspastleague.php?id=${league.id}`);
+  const data = await fetchTheSportsDbJson(`eventspastleague.php?id=${league.id}`);
   if (data.events !== null && !Array.isArray(data.events)) throw new Error('TheSportsDB returned an unexpected response');
 
   return (data.events || [])
@@ -154,7 +111,7 @@ async function fetchLeagueResults(league) {
 }
 
 async function fetchEventAthletes(eventId, sport) {
-  const data = await fetchProviderJson(`eventresults.php?id=${encodeURIComponent(eventId)}`);
+  const data = await fetchTheSportsDbJson(`eventresults.php?id=${encodeURIComponent(eventId)}`);
   if (data.results !== null && !Array.isArray(data.results)) throw new Error('TheSportsDB returned unexpected event results');
 
   const groups = new Map();
@@ -177,7 +134,7 @@ async function fetchEventAthletes(eventId, sport) {
   return Promise.all(pair.map(async (result) => {
     let image = null;
     try {
-      const playerData = await fetchProviderJson(`lookupplayer.php?id=${encodeURIComponent(result.idPlayer)}`);
+      const playerData = await fetchTheSportsDbJson(`lookupplayer.php?id=${encodeURIComponent(result.idPlayer)}`);
       const player = Array.isArray(playerData.players) ? playerData.players[0] : null;
       image = player ? playerImage(player) : null;
     } catch (error) {
