@@ -14,7 +14,7 @@ SportUzb — sportchilar, murabbiylar va sport tashkilotlari uchun sport ijtimoi
 
 - **Frontend:** Next.js 15, React 19, TypeScript, Tailwind CSS, Axios
 - **Backend:** Node.js 20.19+, Express, Prisma 7, PostgreSQL, Socket.IO
-- **Qo‘shimcha:** JWT, bcrypt, Zod, Nodemailer, Telegraf
+- **Qo‘shimcha:** JWT, bcrypt, Zod, Brevo email API, Telegraf
 
 ## Hozirgi funksiyalar
 
@@ -61,7 +61,7 @@ Loyiha ildizida PowerShell orqali backend sozlama faylini yarating:
 Copy-Item backend\.env.example backend\.env
 ```
 
-`backend\.env` faylida `DATABASE_URL` ni lokal PostgreSQL manzilingizga, `JWT_SECRET` ni 32+ belgili tasodifiy qiymatga sozlang. Email tasdiqlash/parolni tiklash uchun `SMTP_USER` va `SMTP_PASS` ham kerak.
+`backend\.env` faylida `DATABASE_URL` ni lokal PostgreSQL manzilingizga, `JWT_SECRET` ni 32+ belgili tasodifiy qiymatga sozlang. Email tasdiqlash/parolni tiklash uchun Brevo'dan olingan `BREVO_API_KEY` va Brevo'da tasdiqlangan `EMAIL_FROM` manzilini ham kiriting.
 
 ```powershell
 cd backend
@@ -137,7 +137,7 @@ GitHub’dagi `main` branch’dan Railway’ga ikkita service ulang:
 | Backend | `/backend` | `npm ci` (Railway avtomatik bajaradi) | `npm start` |
 | Frontend | `/frontend` | `npm run build` | `npm start` |
 
-Backend deployidan oldin `npm run db:deploy` ni ishga tushiring. Backend service’da `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, `CLIENT_URL` va email yuborish uchun kerakli `SMTP_*` qiymatlarini sozlang. `TELEGRAM_BOT_TOKEN` ixtiyoriy. Frontend service’da `NEXT_PUBLIC_API_URL` ni backend’ning HTTPS domeniga teng qiling; backend’dagi `CLIENT_URL` esa frontend’ning HTTPS domeni bo‘lsin. Domen yoki env qiymatlari o‘zgarsa, ikkala service’ni qayta deploy qiling.
+Backend deployidan oldin `npm run db:deploy` ni ishga tushiring. Backend service’da `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, `CLIENT_URL`, `BREVO_API_KEY` va tasdiqlangan jo‘natuvchi emaili uchun `EMAIL_FROM` ni sozlang. `TELEGRAM_BOT_TOKEN` ixtiyoriy. Frontend service’da `NEXT_PUBLIC_API_URL` ni backend’ning HTTPS domeniga teng qiling; backend’dagi `CLIENT_URL` esa frontend’ning HTTPS domeni bo‘lsin. Domen yoki env qiymatlari o‘zgarsa, ikkala service’ni qayta deploy qiling.
 
 Backend health check manzili: `/api/v1/health`.
 

@@ -11,8 +11,13 @@ export const signToken = (userId, authVersion = 0) =>
 
 export const verifyToken = (token) => jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
 
-// HttpOnly, SameSite=Lax, production'da Secure
-const baseOptions = () => ({ httpOnly: true, sameSite: 'lax', secure: env.isProd, path: '/' });
+// HttpOnly cookie. Production'da alohida domenlar o'rtasida ishlashi uchun SameSite=None va Secure.
+const baseOptions = () => ({
+  httpOnly: true,
+  sameSite: env.isProd ? 'none' : 'lax',
+  secure: env.isProd,
+  path: '/',
+});
 
 export const setAuthCookie = (res, token) =>
   res.cookie(AUTH_COOKIE_NAME, token, { ...baseOptions(), maxAge: EXPIRES_IN_DAYS * 24 * 60 * 60 * 1000 });

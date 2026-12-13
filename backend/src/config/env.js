@@ -7,7 +7,7 @@ if (process.env.NODE_ENV === 'test') {
   process.env.JWT_SECRET ??= 'test_jwt_secret_test_jwt_secret_1234567890';
 }
 
-// Core sozlamalar va OTP/bot uchun ixtiyoriy SMTP hamda Telegram sozlamalari.
+// Core sozlamalar, email API va Telegram sozlamalari.
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -20,12 +20,9 @@ const schema = z.object({
   JWT_SECRET: z
     .string({ error: 'JWT_SECRET .env faylida ko‘rsatilmagan' })
     .min(32, 'JWT_SECRET kamida 32 belgi bo‘lishi kerak'),
-  SMTP_HOST: z.string().default('smtp.gmail.com'),
-  SMTP_PORT: z.coerce.number().int().positive().default(587),
-  SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
-  SMTP_USER: z.string().optional(),
-  SMTP_PASS: z.string().optional(),
-  SMTP_FROM: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().email().optional(),
+  EMAIL_FROM_NAME: z.string().default('ATHLETIX'),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
 });
 

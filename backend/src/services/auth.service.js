@@ -3,7 +3,7 @@ import { prisma } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
 import { createOtp, createTelegramLinkCode as generateTelegramLinkCode, hashOtp, OTP_MAX_ATTEMPTS, OTP_TTL_MS, verifyOtp } from '../utils/otp.js';
 import { findUserById, findUserWithPasswordByEmail } from './user.service.js';
-import { assertSmtpConfigured, sendOtpEmail } from './email.service.js';
+import { assertEmailConfigured, sendOtpEmail } from './email.service.js';
 import { isTelegramReady, sendTelegramCode } from './telegram.service.js';
 
 const BCRYPT_COST = 12;
@@ -49,7 +49,7 @@ async function storeOtp(userId, purpose, channel = 'email') {
 }
 
 export async function registerUser({ firstName, lastName, username, email, password, role }) {
-  assertSmtpConfigured();
+  assertEmailConfigured();
   const normalized = normalizedEmail(email);
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
   const code = createOtp();
@@ -125,14 +125,14 @@ export async function verifyEmailAddress({ email, code }) {
 }
 
 export async function resendVerificationCode(email) {
-  assertSmtpConfigured();
+  assertEmailConfigured();
   const user = await prisma.user.findUnique({ where: { email: normalizedEmail(email) } });
   if (!user || user.isEmailVerified) return;
   await storeOtp(user.id, 'verify');
 }
 
 export async function requestPasswordReset({ email, channel }) {
-  if (channel === 'email') assertSmtpConfigured();
+  if (channel === 'email') assertEmailConfigured();
   else if (!isTelegramReady()) {
     throw new ApiError(503, 'Telegram bot hozircha ishlamayapti.', { code: 'TELEGRAM_DELIVERY_UNAVAILABLE' });
   }

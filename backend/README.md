@@ -11,7 +11,7 @@ Arxitektura: `routes → controllers → services → Prisma (config/db.js)`.
 ```bash
 cd backend
 npm install                # postinstall: prisma generate
-cp .env.example .env       # DATABASE_URL, JWT_SECRET va SMTP ma'lumotlarini to'ldiring
+cp .env.example .env       # DATABASE_URL, JWT_SECRET va Brevo email sozlamalarini kiriting
 createdb athletix          # yoki: psql -c "CREATE DATABASE athletix;"
 npm run db:deploy          # migratsiyalarni qo'llaydi (prisma migrate deploy)
 npm run db:check           # ulanish va jadvallarni tekshiradi
@@ -22,7 +22,7 @@ Frontend: `cd frontend && npm install && npm run dev` (`NEXT_PUBLIC_API_URL=http
 
 ## Email tasdiqlash va Telegram bot
 - Ro'yxatdan o'tishda emailga 6 xonali tasdiqlash kodi yuboriladi; kod tasdiqlanmaguncha kirish mumkin emas. Eski, tasdiqlanmagan akkauntlar ham login paytida yangi kod so'rashi mumkin.
-- Gmail uchun `SMTP_HOST=smtp.gmail.com`, port `587`, `SMTP_SECURE=false`; `SMTP_USER` ga Gmail manzilingizni va `SMTP_PASS` ga Google App Password'ni `.env` ga kiriting. `SMTP_FROM` ixtiyoriy. Boshqa SMTP ishlatsangiz host/portni o'zgartiring. Hisob ma'lumotlari bo'lmasa, ro'yxatdan o'tish kodi yuborilmaydi.
+- Email kodlari Brevo transactional email API orqali HTTPS bilan yuboriladi. Brevo'dan API key olib `BREVO_API_KEY` ga, Brevo'da tasdiqlangan sender manzilini `EMAIL_FROM` ga kiriting; `EMAIL_FROM_NAME` ixtiyoriy (standart `ATHLETIX`). Sozlamalar bo'lmasa, ro'yxatdan o'tish kodi yuborilmaydi.
 - Parolni tiklash kodi emailga yoki akkauntga ulangan Telegram botga yuboriladi. Telegramni saytning **Sozlamalar → Xavfsizlik** bo'limida yaratilgan kodni botga `/link KOD` qilib yuborib ulang.
 - Bot `TELEGRAM_BOT_TOKEN` sozlanganida backend bilan birga ishga tushadi: `/start`, `/help`, `/link`, `/profile`, `/achievements`, `/competitions`, `/reset`.
 - Yangi email/Telegram maydonlari va kod urinishlari uchun migratsiya qo'shilgan. Neon'da migratsiyadan oldin direct (poolersiz) `DATABASE_URL_UNPOOLED` ni sozlab, migratsiyani avval alohida branch'da sinang.
