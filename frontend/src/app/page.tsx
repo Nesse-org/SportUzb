@@ -20,7 +20,7 @@ import { AthleteCard } from "@/components/athletes/AthleteCard";
 import { useApp } from "@/components/providers/AppProviders";
 import { api, apiMessage } from "@/lib/api";
 import { SPORTS } from "@/lib/constants";
-import type { Athlete } from "@/types";
+import type { Athlete, SportsResult } from "@/types";
 
 const steps = [
   { icon: UserRoundPlus, key: "step1" },
@@ -34,10 +34,15 @@ const audiences = [
 ];
 
 export default function Home() {
-  const { t } = useApp();
+  const { t, locale } = useApp();
   const [featured, setFeatured] = useState<Athlete[]>([]);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [featuredError, setFeaturedError] = useState("");
+  const [sportsResults, setSportsResults] = useState<SportsResult[]>([]);
+  const [unavailableSports, setUnavailableSports] = useState<string[]>([]);
+  const [resultsIssues, setResultsIssues] = useState<string[]>([]);
+  const [resultsLoading, setResultsLoading] = useState(true);
+  const [resultsError, setResultsError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -55,6 +60,32 @@ export default function Home() {
       active = false;
     };
   }, [t]);
+
+  useEffect(() => {
+    let active = true;
+    api.get<{
+      results: SportsResult[];
+      unavailableSports: string[];
+      issues: string[];
+    }>("/api/v1/sports/results")
+      .then(({ data }) => {
+        if (!active) return;
+        setSportsResults(data.results);
+        setUnavailableSports(data.unavailableSports);
+        setResultsIssues(data.issues);
+      })
+      .catch((error: unknown) => {
+        if (active) setResultsError(apiMessage(error, t("landing.resultsError")));
+      })
+      .finally(() => {
+        if (active) setResultsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [t]);
+
+  const resultLocale = locale === "uz" ? "uz-UZ" : locale === "ru" ? "ru-RU" : "en-US";
 
   return (
     <>
@@ -120,6 +151,92 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="results" className="border-y border-line bg-surface">
+          <div className="container-page py-16 sm:py-20">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="eyebrow">{t("landing.resultsEyebrow")}</p>
+                <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.resultsTitle")}</h2>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{t("landing.resultsSubtitle")}</p>
+              </div>
+              <a
+                href="https://www.thesportsdb.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 text-xs font-semibold text-muted transition hover:text-white"
+              >
+                {t("landing.resultsSource")}<ArrowRight size={14} />
+              </a>
+            </div>
+
+            {resultsLoading ? (
+              <p role="status" className="mt-8 text-muted">{t("landing.resultsLoading")}</p>
+            ) : resultsError ? (
+              <p role="alert" className="mt-8 text-red-500">{resultsError}</p>
+            ) : (
+              <>
+                {resultsIssues.length > 0 && (
+                  <p role="status" className="mt-6 text-sm text-amber-400">
+                    {t("landing.resultsPartialWarning")} ({resultsIssues.join(", ")})
+                  </p>
+                )}
+                {sportsResults.length === 0 ? (
+                  <p className="mt-8 text-sm text-muted">{t("landing.resultsEmpty")}</p>
+                ) : (
+                  <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    {sportsResults.map((result) => {
+                      const preview = result.summary.length > 220
+                        ? `${result.summary.slice(0, 220).trimEnd()}…`
+                        : result.summary;
+                      const formattedDate = new Intl.DateTimeFormat(resultLocale, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      }).format(new Date(`${result.date}T12:00:00`));
+
+                      return (
+                        <article key={`${result.sport}-${result.id}`} className="card flex flex-col gap-4 border-t-2 border-t-red-600 p-5 sm:p-6">
+                          <div className="flex items-start justify-between gap-4">
+                            <span className="text-xs font-bold uppercase tracking-wider text-red-500">{result.sport}</span>
+                            <time dateTime={result.date} className="shrink-0 text-xs text-muted">{formattedDate}</time>
+                          </div>
+                          <div>
+                            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{result.league}</p>
+                            <h3 className="mt-1 text-lg font-semibold leading-snug">{result.event || result.league}</h3>
+                          </div>
+                          {result.home && result.away && result.homeScore !== null && result.awayScore !== null && (
+                            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-line py-3 text-sm">
+                              <span className={`leading-5 ${result.winner === "home" ? "font-bold text-white" : "text-muted"}`}>{result.home}</span>
+                              <strong className="whitespace-nowrap text-base">{result.homeScore} : {result.awayScore}</strong>
+                              <span className={`text-right leading-5 ${result.winner === "away" ? "font-bold text-white" : "text-muted"}`}>{result.away}</span>
+                            </div>
+                          )}
+                          {result.summary && (
+                            <div className="text-sm leading-6 text-muted">
+                              <p className="whitespace-pre-line">{preview}</p>
+                              {result.summary.length > 220 && (
+                                <details className="mt-3">
+                                  <summary className="cursor-pointer text-xs font-semibold text-red-500">{t("landing.resultsDetails")}</summary>
+                                  <p className="mt-2 whitespace-pre-line">{result.summary}</p>
+                                </details>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+                {unavailableSports.length > 0 && (
+                  <p className="mt-6 text-xs leading-5 text-muted">
+                    {t("landing.resultsUnavailable")}: {unavailableSports.join(", ")}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
         <section className="container-page py-24">
           <div className="grid gap-10 lg:grid-cols-2 lg:items-end">
             <div>
@@ -143,9 +260,9 @@ export default function Home() {
         <section id="how" className="border-y border-line bg-surface">
           <div className="container-page py-24">
             <p className="eyebrow">{t("landing.how")}</p>
-            <div className="mt-10 grid gap-px bg-line md:grid-cols-3">
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
               {steps.map(({ icon: Icon, key }, index) => (
-                <article className="bg-surface p-7 sm:p-9" key={key}>
+                <article className="card p-6 sm:p-8" key={key}>
                   <span className="text-xs font-black text-red-500">0{index + 1}</span>
                   <Icon className="mt-8 text-red-500" size={30} />
                   <h3 className="mt-5 text-xl font-bold">{t(`landing.${key}`)}</h3>

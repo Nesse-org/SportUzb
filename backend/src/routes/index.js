@@ -5,6 +5,7 @@ import athleteRoutes from './athlete.routes.js';
 import achievementRoutes from './achievement.routes.js';
 import competitionRoutes from './competition.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
+import sportsRoutes from './sports.routes.js';
 
 const router = Router();
 
@@ -25,6 +26,7 @@ router.use('/athletes', athleteRoutes);
 router.use('/achievements', achievementRoutes);
 router.use('/competitions', competitionRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/sports', sportsRoutes);
 
 // Keyingi bosqichlarda modul routerlari shu yerga ulanadi:
 // router.use('/users', userRoutes); ...

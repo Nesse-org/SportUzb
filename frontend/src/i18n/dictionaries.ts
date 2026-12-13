@@ -13,6 +13,18 @@ const uz = {
   settings:{title:"Sozlamalar",subtitle:"Hisobingiz va interfeys afzalliklarini boshqaring.",account:"Hisob",profile:"Profil",language:"Til",theme:"Mavzu",security:"Xavfsizlik",languageHint:"Interfeys tilini tanlang.",themeHint:"Ko‘rinish qurilmangizda saqlanadi.",dark:"Qorong‘i",light:"Yorug‘",securityHint:"Parolni almashtirish API’i hali mavjud emas.",delete:"Hisobni o‘chirish",deleteHint:"Bu amal hozircha mavjud emas."}
 };
 Object.assign(uz.common, { error: "Ma’lumotni yuklashda xatolik yuz berdi.", retry: "Qayta urinish", select: "Tanlang", previous: "Oldingi", next: "Keyingi" });
+Object.assign(uz.landing, {
+  resultsEyebrow: "SPORT NATIJALARI",
+  resultsTitle: "So‘nggi natijalar",
+  resultsSubtitle: "Bepul TheSportsDB manbasida mavjud bo‘lgan musobaqa natijalari.",
+  resultsLoading: "So‘nggi natijalar yuklanmoqda...",
+  resultsError: "Sport natijalarini yuklab bo‘lmadi.",
+  resultsEmpty: "Hozircha natijalar mavjud emas.",
+  resultsSource: "Manba: TheSportsDB",
+  resultsDetails: "To‘liq natijalarni ko‘rish",
+  resultsUnavailable: "Bepul manbada hozircha natija yo‘q",
+  resultsPartialWarning: "Ba’zi sport natijalarini yuklab bo‘lmadi"
+});
 Object.assign(uz.profile, {
   verified: "Tasdiqlangan profil", yearsOld: "yosh", saved: "Profil saqlandi.", empty: "Sport profilingiz hali yaratilmagan. Uni to‘ldirish uchun tahrirlashni bosing.",
   birthDate: "Tug‘ilgan sana", country: "Davlat", city: "Shahar", weightCategory: "Vazn toifasi", experienceYears: "Tajriba (yil)", team: "Jamoa"
@@ -56,6 +68,18 @@ const en: Dict = JSON.parse(JSON.stringify(uz));
 Object.assign(en.nav,{home:"Home",explore:"Athletes",competitions:"Competitions",dashboard:"Dashboard",achievements:"Achievements",settings:"Settings",login:"Sign in",register:"Get started",profile:"Profile",logout:"Sign out"});
 Object.assign(en.common,{search:"Search",all:"All",save:"Save",cancel:"Cancel",edit:"Edit",loading:"Loading...",view:"View",follow:"Follow",following:"Following",back:"Back",mock:"Sample data",noResults:"No results found",clear:"Clear filters",coming:"Coming soon",register:"Register"});
 Object.assign(en.common, { error: "Could not load the data.", retry: "Try again", select: "Select", previous: "Previous", next: "Next" });
+Object.assign(en.landing, {
+  resultsEyebrow: "SPORTS RESULTS",
+  resultsTitle: "Latest results",
+  resultsSubtitle: "Event results currently available from the free TheSportsDB source.",
+  resultsLoading: "Loading recent results...",
+  resultsError: "Could not load sports results.",
+  resultsEmpty: "No recent results are available right now.",
+  resultsSource: "Source: TheSportsDB",
+  resultsDetails: "Show full result",
+  resultsUnavailable: "No results currently available from the free source for",
+  resultsPartialWarning: "Some sports results could not be loaded"
+});
 Object.assign(en.landing,{eyebrow:"Unlock your potential in sport",title:"Let your results speak.",title2:"Build what comes next.",subtitle:"ATHLETIX is the professional sports network connecting athletes, coaches, and organizations.",primary:"Create your profile",secondary:"Explore athletes",trusted:"Built for athletes at every level",introEyebrow:"One professional platform",introTitle:"A digital home for your sporting career",introText:"Document your results, build credibility, and connect with people who can take you further.",sports:"Sports categories",how:"How ATHLETIX works",step1:"Build your profile",step1d:"Add your sports data, biography, and experience.",step2:"Show your results",step2d:"Keep achievements and competition history in one place.",step3:"Find opportunity",step3d:"Connect with coaches, teams, and fellow athletes.",athletes:"For athletes",coaches:"For coaches",a1:"Verified sports portfolio",a2:"Achievement and statistics history",a3:"A professional personal brand",c1:"Discovery with precise filters",c2:"Compare prospects quickly",c3:"Discover emerging talent",featured:"Featured athletes",featuredSub:"Athletes openly showcasing discipline, progress, and results.",cta:"Your next step in sport starts here.",ctaSub:"Create your professional profile today.",footer:"The professional platform connecting the sports community.",product:"Platform",legal:"Legal",privacy:"Privacy",terms:"Terms",rights:"All rights reserved."});
 Object.assign(en.auth,{welcome:"Welcome back",loginSub:"Sign in to your ATHLETIX account",email:"Email",password:"Password",show:"Show password",hide:"Hide password",remember:"Remember me",forgot:"Forgot password?",forgotNote:"Password recovery is not available yet. Contact an administrator for help.",signIn:"Sign in",noAccount:"New to ATHLETIX?",create:"Create account",join:"Join ATHLETIX",registerSub:"Create a professional profile for your sporting career",firstName:"First name",lastName:"Last name",username:"Username",role:"Account type",athlete:"Athlete",coach:"Coach",organization:"Organization",haveAccount:"Already have an account?",minPassword:"8+ characters with a letter and number",invalidEmail:"Enter a valid email",required:"This field is required",passwordRule:"Use at least 8 characters with a letter and number",usernameRule:"Use 3–30 lowercase letters, numbers, dots, or underscores",genericError:"Something went wrong. Please try again."});
 Object.assign(en.auth, {
@@ -105,6 +129,18 @@ Object.assign(en.settings, {
 const ru: Dict = JSON.parse(JSON.stringify(en));
 Object.assign(ru.nav,{home:"Главная",explore:"Спортсмены",competitions:"Соревнования",dashboard:"Панель",achievements:"Достижения",settings:"Настройки",login:"Войти",register:"Начать",profile:"Профиль",logout:"Выйти"});
 Object.assign(ru.common,{search:"Поиск",all:"Все",save:"Сохранить",cancel:"Отмена",edit:"Изменить",loading:"Загрузка...",view:"Открыть",follow:"Подписаться",following:"Вы подписаны",back:"Назад",mock:"Демо-данные",noResults:"Ничего не найдено",clear:"Сбросить фильтры",coming:"Скоро",register:"Регистрация"});
+Object.assign(ru.landing, {
+  resultsEyebrow: "СПОРТИВНЫЕ РЕЗУЛЬТАТЫ",
+  resultsTitle: "Последние результаты",
+  resultsSubtitle: "Результаты соревнований, доступные в бесплатном источнике TheSportsDB.",
+  resultsLoading: "Загружаем последние результаты...",
+  resultsError: "Не удалось загрузить спортивные результаты.",
+  resultsEmpty: "Сейчас нет последних результатов.",
+  resultsSource: "Источник: TheSportsDB",
+  resultsDetails: "Показать результат полностью",
+  resultsUnavailable: "В бесплатном источнике пока нет результатов для",
+  resultsPartialWarning: "Не удалось загрузить результаты по некоторым видам спорта"
+});
 Object.assign(ru.landing,{eyebrow:"Раскройте свой потенциал в спорте",title:"Пусть результаты говорят.",title2:"Стройте своё будущее.",subtitle:"ATHLETIX — профессиональная спортивная сеть для спортсменов, тренеров и организаций.",primary:"Создать профиль",secondary:"Найти спортсменов",trusted:"Для спортсменов любого уровня",introEyebrow:"Единая профессиональная среда",introTitle:"Цифровой дом вашей спортивной карьеры",introText:"Фиксируйте результаты, укрепляйте репутацию и находите людей, которые помогут двигаться дальше.",sports:"Виды спорта",how:"Как работает ATHLETIX",step1:"Создайте профиль",step1d:"Добавьте спортивные данные, биографию и опыт.",step2:"Покажите результаты",step2d:"Соберите достижения и историю соревнований в одном месте.",step3:"Находите возможности",step3d:"Общайтесь с тренерами, командами и спортсменами.",athletes:"Для спортсменов",coaches:"Для тренеров",a1:"Проверенное спортивное портфолио",a2:"История достижений и статистика",a3:"Профессиональный личный бренд",c1:"Поиск с точными фильтрами",c2:"Быстрое сравнение кандидатов",c3:"Поиск новых талантов",featured:"Избранные спортсмены",featuredSub:"Спортсмены, открыто показывающие дисциплину, прогресс и результаты.",cta:"Ваш следующий шаг в спорте начинается здесь.",ctaSub:"Создайте профессиональный профиль сегодня.",footer:"Профессиональная платформа для спортивного сообщества.",product:"Платформа",legal:"Правовая информация",privacy:"Конфиденциальность",terms:"Условия",rights:"Все права защищены."});
 Object.assign(ru.auth,{welcome:"С возвращением",loginSub:"Войдите в аккаунт ATHLETIX",email:"Email",password:"Пароль",show:"Показать пароль",hide:"Скрыть пароль",remember:"Запомнить меня",forgot:"Забыли пароль?",forgotNote:"Восстановление пароля пока недоступно. Обратитесь к администратору.",signIn:"Войти",noAccount:"Нет аккаунта?",create:"Создать аккаунт",join:"Присоединиться к ATHLETIX",registerSub:"Создайте профессиональный профиль для спортивной карьеры",firstName:"Имя",lastName:"Фамилия",username:"Имя пользователя",role:"Тип аккаунта",athlete:"Спортсмен",coach:"Тренер",organization:"Организация",haveAccount:"Уже есть аккаунт?",minPassword:"От 8 символов, с буквой и цифрой",invalidEmail:"Введите корректный email",required:"Обязательное поле",passwordRule:"Не менее 8 символов, одна буква и цифра",usernameRule:"3–30 строчных букв, цифр, точек или подчёркиваний",genericError:"Произошла ошибка. Попробуйте снова."});
 Object.assign(ru.auth, {

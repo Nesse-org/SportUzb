@@ -119,7 +119,7 @@ export function Dashboard() {
         <Link href="/profile" className="btn-primary">{t("dashboard.finish")}</Link>
       </section>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ icon: Icon, value, label }) => (
           <article className="card p-5" key={label}>
             <span className="grid size-10 place-items-center bg-red-400/10 text-red-500"><Icon size={20} /></span>

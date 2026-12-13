@@ -46,6 +46,20 @@ export interface Athlete {
   verified?: boolean;
 }
 
+export interface SportsResult {
+  id: string;
+  sport: string;
+  league: string;
+  event: string;
+  date: string;
+  home: string | null;
+  away: string | null;
+  homeScore: string | null;
+  awayScore: string | null;
+  winner: "home" | "away" | "draw" | null;
+  summary: string;
+}
+
 export interface Pagination {
   page: number;
   limit: number;
